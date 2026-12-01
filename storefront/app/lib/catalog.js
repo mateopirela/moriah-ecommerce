@@ -132,6 +132,7 @@ function normalizeCafe(cafe) {
     kind: 'cafe',
     title: cafe.title,
     price: cafe.price,
+    compareAtPrice: cafe.compareAt ?? null,
     image: cafe.image,
     description: cafe.description,
     badge: cafe.badge,

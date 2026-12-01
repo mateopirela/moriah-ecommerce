@@ -207,7 +207,10 @@ function BannerHome() {
           >
             <span className="tx-banner__cafe-tier">{c.tierLabel}</span>
             <span className="tx-banner__cafe-name">{c.title}</span>
-            <span className="tx-banner__cafe-price">{formatCop(c.price)}</span>
+            <span className="tx-banner__cafe-price">
+              {formatCop(c.price)}
+              {c.compareAt ? <s className="tx-banner__cafe-antes">{formatCop(c.compareAt)}</s> : null}
+            </span>
           </Link>
         ))}
       </nav>
@@ -270,8 +273,8 @@ const CARDS_CAFE = [
     img: c.heroImage ?? c.image,
     to: `/products/${c.handle}`,
     precio: c.price,
+    antes: c.compareAt,
     tono: c.tono,
-    club: true,
     // Recorte sin fondo: el arco aporta el color.
     recorte: true,
   })),
@@ -293,12 +296,10 @@ function CafeTile({c}) {
       <h3 className="tx-cafe__name">
         <Link to={c.to}>{c.title}</Link>
       </h3>
-      <p className="tx-cafe__precio">{formatCop(c.precio)}</p>
-      {c.club ? (
-        <p className="tx-club-tag">
-          Club −15 %: {formatCop(subscriptionPrice(c.precio))} por entrega
-        </p>
-      ) : null}
+      <p className="tx-cafe__precio">
+        {formatCop(c.precio)}
+        {c.antes ? <s className="tx-cafe__antes">{formatCop(c.antes)}</s> : null}
+      </p>
       <p className="tx-cafe__notas">{c.notas}</p>
       <Link className="tx-btn tx-btn--peq" to={c.to} aria-label={`Ver café ${c.title}`}>
         Ver café

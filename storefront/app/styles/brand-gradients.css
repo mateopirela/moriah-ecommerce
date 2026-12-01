@@ -421,3 +421,11 @@ ul.cart-envio-tarifas { margin: 0 0 0.5rem; padding: 0; list-style: none; displa
 ul.cart-envio-tarifas li { font-size: 0.8rem; line-height: 1.35; color: var(--tx-muted, #5b6b67); }
 ul.cart-envio-tarifas strong { color: var(--tx-ink, #19332f); }
 .checkout__envio-nota p { margin: 0 0 0.5rem; }
+
+/* Precio anterior tachado (café en promoción) */
+.tx-cafe__antes, .otros__antes, .tx-col-card__antes, .tx-banner__cafe-antes {
+  margin-left: 0.5rem;
+  font-size: 0.82em;
+  font-weight: 400;
+  opacity: 0.65;
+}

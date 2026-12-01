@@ -26,7 +26,10 @@ export function OtrosCafes({actual}) {
               </span>
               <span className="otros__nombre">{c.title}</span>
               <span className="otros__notas">{c.flavor ?? c.notes}</span>
-              <span className="otros__precio">{formatCop(c.price)}</span>
+              <span className="otros__precio">
+                {formatCop(c.price)}
+                {c.compareAt ? <s className="otros__antes">{formatCop(c.compareAt)}</s> : null}
+              </span>
             </Link>
           ))}
         </div>

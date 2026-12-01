@@ -159,6 +159,7 @@ function CafeProductPage({cafe}) {
           title={cafe.title}
           subtitle={cafe.origin}
           price={cafe.price}
+          compareAt={cafe.compareAt}
           priceFrom
         />
 
