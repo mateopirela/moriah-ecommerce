@@ -9,6 +9,7 @@ const STATIC_PATHS = [
   '/memoria',
   '/suscripcion',
   '/conocenos',
+  '/negocios',
   '/blog',
 ];
 

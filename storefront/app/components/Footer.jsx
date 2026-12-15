@@ -16,6 +16,7 @@ export function Footer() {
             <Link to="/collections/cafes">Nuestros cafés</Link>
             <Link to="/collections/all">Tienda</Link>
             <Link to="/blog">Blog</Link>
+            <Link to="/negocios">Café para negocios</Link>
             <Link to="/suscripcion">Club de la Memoria</Link>
             <Link to="/suscripcion/gestionar">Gestionar mi suscripción</Link>
           </nav>

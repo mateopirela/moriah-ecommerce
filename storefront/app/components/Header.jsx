@@ -23,6 +23,7 @@ const TX_NAV = [
   {title: 'Encuentra tu café', url: '/quiz'},
   {title: 'Club de la Memoria', url: '/suscripcion', destacado: true},
   {title: 'Merch', url: '/collections/merch'},
+  {title: 'Negocios', url: '/negocios'},
   {title: 'Blog', url: '/blog'},
   {title: 'Conócenos', url: '/conocenos'},
 ];

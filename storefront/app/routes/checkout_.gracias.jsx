@@ -26,7 +26,8 @@ export async function loader({request}) {
   if (!order) throw new Response('Pedido no encontrado', {status: 404});
 
   const headers = new Headers();
-  if (order.status === 'approved') {
+  // Los pedidos de negocio (NEG-) no salen del carrito: no se vacía.
+  if (order.status === 'approved' && !order.reference.startsWith('NEG-')) {
     headers.set('Set-Cookie', await clearCartCookie(request));
   }
 

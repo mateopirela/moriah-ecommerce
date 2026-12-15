@@ -112,9 +112,9 @@
   .tx-col-card__cta { z-index: 3; background: var(--tx-gold, #cf8e08); color: var(--tx-ink); }
 }
 
-/* Tablet: el menú completo no cabe junto al logo (se solapaba hasta ~1000px),
+/* Tablet: el menú completo no cabe junto al logo (con 7 entradas se solapa hasta ~1200px),
    así que se usa el menú de hamburguesa también en esos anchos. */
-@media (max-width: 1024px) {
+@media (max-width: 1199px) {
   .header-menu-desktop { display: none; }
   .header-menu-mobile-toggle {
     display: inline-flex;
