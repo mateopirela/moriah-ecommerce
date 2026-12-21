@@ -5,6 +5,7 @@ import {
   findOrderByReference,
   transactionMatchesOrder,
 } from '~/lib/orders.server';
+import {invoiceOrder} from '~/lib/siigo.server';
 import {findSubscription, reconcileSubscriptionCharge} from '~/lib/subscriptions.server';
 import {verifyEvent} from '~/lib/wompi.server';
 
@@ -64,6 +65,9 @@ export async function action({request}) {
     const sub = await findSubscription(db, updated.subscriptionId);
     if (sub) await reconcileSubscriptionCharge(db, sub, updated);
   }
+  // La factura se crea aquí y no en la página de gracias: Siigo puede tardar y aquí no
+  // hay un cliente esperando. No lanza; si falla, queda el aviso en /admin/pedidos.
+  await invoiceOrder(db, updated);
   return Response.json({ok: true, reference: updated.reference, status: updated.status});
 }
 

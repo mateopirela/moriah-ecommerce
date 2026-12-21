@@ -66,6 +66,16 @@ export function consentErrors(formData) {
   return errors;
 }
 
+/**
+ * Lo que se puede mostrar o mandar fuera de la tienda de un envío guardado: la cédula, el
+ * NIT y la razón social son solo para la factura y no salen de aquí.
+ * @param {Record<string, any>} [shipping]
+ */
+export function publicShipping(shipping) {
+  const {name, phone, address, address2, city, region, country} = shipping ?? {};
+  return {name, phone, address, address2, city, region, country};
+}
+
 /** Objeto de envío que se guarda en el pedido / la suscripción. */
 export function toShippingRecord(data) {
   return {

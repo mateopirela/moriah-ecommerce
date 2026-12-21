@@ -5,6 +5,7 @@
  */
 import {env} from '~/lib/env.server';
 import {formatCop} from '~/lib/catalog';
+import {publicShipping} from '~/lib/checkout-form';
 
 const BASE_URL = 'https://a.klaviyo.com/api';
 const REVISION = '2025-01-15';
@@ -117,7 +118,7 @@ export function notifyOrderPaid(order, customer) {
       reference: order.reference,
       total: formatCop(order.amountCents / 100),
       items: order.items,
-      shipping: order.shipping,
+      shipping: publicShipping(order.shipping),
       subscription: Boolean(order.subscriptionId),
     },
   });

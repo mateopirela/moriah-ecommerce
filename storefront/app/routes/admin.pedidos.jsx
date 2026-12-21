@@ -7,6 +7,7 @@ import {formatCop} from '~/lib/catalog';
 import {customerEmailConfigured} from '~/lib/notify.server';
 import {NOTICE_CHANNELS, resendShippedNotice, shipOrder} from '~/lib/orders.server';
 import {orderShippedWhatsappText, whatsappConfigured, whatsappLink} from '~/lib/whatsapp.server';
+import {invoiceOrder, siigoConfigured} from '~/lib/siigo.server';
 import adminStyles from '~/styles/admin.css?url';
 
 export const links = () => [{rel: 'stylesheet', href: adminStyles}];
@@ -89,6 +90,7 @@ export async function loader({request}) {
     view,
     toShip: pending,
     active,
+    siigoEnabled: siigoConfigured(),
     orders: rows.map(({order, customer}) => ({
       id: order.id,
       reference: order.reference,
@@ -103,6 +105,9 @@ export async function loader({request}) {
       createdAt: order.createdAt.toISOString(),
       fulfilledAt: order.fulfilledAt?.toISOString() ?? null,
       tracking: order.tracking,
+      invoiceName: order.siigoInvoiceName ?? (order.siigoInvoiceId ? 'Creada' : null),
+      invoiceUrl: order.siigoInvoiceUrl,
+      invoiceError: order.siigoError,
       email: customer?.email ?? null,
       whatsapp: whatsappLink(order.shipping?.phone),
       notice: order.fulfilledAt ? panelNotice(order, customer, active) : null,
@@ -132,6 +137,12 @@ export async function action({request}) {
     const db = await getDb();
     const lastNoticeAt = String(form.get('noticeAt') ?? '');
     return noticeResult(await resendShippedNotice(db, id, {lastNoticeAt, only}));
+  }
+  if (id && intent === 'invoice') {
+    const db = await getDb();
+    const [order] = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
+    if (order) await invoiceOrder(db, order);
+    return null;
   }
   if (id && intent === 'unfulfill') {
     const db = await getDb();
@@ -264,7 +275,7 @@ function shipHint(active) {
 }
 
 export default function AdminOrders() {
-  const {view, toShip, active, orders: list} = useLoaderData();
+  const {view, toShip, active, siigoEnabled, orders: list} = useLoaderData();
   const actionData = useActionData();
   const result = actionData?.result;
   const allSent = result ? CHANNELS.every((c) => result.channels?.[c]?.status === 'sent') : false;
@@ -414,6 +425,32 @@ export default function AdminOrders() {
                   <p className="admin-order__hint muted">{shipHint(active)}</p>
                 ) : null}
                 {o.status === 'approved' && o.notice ? <ShippedNotice order={o} busy={busy} /> : null}
+                {o.status === 'approved' && (siigoEnabled || o.invoiceName) ? (
+                  <Form method="post" className="admin-order__actions">
+                    <input type="hidden" name="id" value={o.id} />
+                    {o.invoiceName ? (
+                      <span className="muted">
+                        Factura Siigo:{' '}
+                        {o.invoiceUrl ? (
+                          <a href={o.invoiceUrl} target="_blank" rel="noreferrer">
+                            {o.invoiceName}
+                          </a>
+                        ) : (
+                          o.invoiceName
+                        )}
+                      </span>
+                    ) : (
+                      <>
+                        <span className="muted">
+                          {o.invoiceError ? `Factura Siigo sin crear: ${o.invoiceError}` : 'Sin factura en Siigo'}
+                        </span>
+                        <button className="btn btn--ghost" name="intent" value="invoice" disabled={busy}>
+                          {busy ? 'Creando…' : o.invoiceError ? 'Reintentar factura' : 'Crear factura'}
+                        </button>
+                      </>
+                    )}
+                  </Form>
+                ) : null}
               </li>
             );
           })}
