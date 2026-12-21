@@ -26,6 +26,11 @@ const PROMESAS = [
     titulo: 'Entrega en 2–5 días',
     detalle: 'Bogotá 2–3 días hábiles · Nacional 3–5',
   },
+  {
+    icono: '/icons/icono-heroe-dorado.svg',
+    titulo: 'Compra protegida',
+    detalle: 'Si llega dañado, lo reemplazamos o te devolvemos el dinero',
+  },
 ];
 
 export function PromesasStrip() {
