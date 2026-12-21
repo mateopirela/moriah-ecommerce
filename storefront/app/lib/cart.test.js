@@ -114,15 +114,22 @@ describe('catalog', () => {
 
 describe('shipping by destination', () => {
   const BAQ = 6000;
-  const CARIBE = 10000;
+  const METRO = 12000;
+  const CARIBE = 13000;
 
-  it('charges $6.000 in Barranquilla and its metro area (any case or accent)', () => {
-    for (const city of ['Barranquilla', ' BARRANQUILLA ', 'Soledad', 'Malambo', 'Galapa', 'Puerto Colombia']) {
+  it('charges $6.000 only in Barranquilla (any case or accent)', () => {
+    for (const city of ['Barranquilla', ' BARRANQUILLA ']) {
       expect(shippingFor(45000, {city, region: 'Atlántico'})).toBe(BAQ);
     }
   });
 
-  it('charges $10.000 in Cartagena and Santa Marta', () => {
+  it('charges $12.000 in Soledad, Malambo, Galapa and Puerto Colombia', () => {
+    for (const city of ['Soledad', 'Malambo', 'Galapa', 'Puerto Colombia']) {
+      expect(shippingFor(45000, {city, region: 'Atlántico'})).toBe(METRO);
+    }
+  });
+
+  it('charges $13.000 in Cartagena and Santa Marta', () => {
     expect(shippingFor(45000, {city: 'Cartagena', region: 'Bolívar'})).toBe(CARIBE);
     expect(shippingFor(45000, {city: 'cartagena de indias', region: 'Bolívar'})).toBe(CARIBE);
     expect(shippingFor(45000, {city: 'Santa Marta', region: 'Magdalena'})).toBe(CARIBE);

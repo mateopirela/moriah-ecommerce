@@ -54,7 +54,10 @@ export function PurchaseOptions({cafe}) {
             <span className="buy-type__dot" />
             Compra única
           </span>
-          <span className="buy-type__price">{formatCop(oncePrice)}</span>
+          <span className="buy-type__price">
+            {formatCop(oncePrice)}
+            {cafe.compareAt ? <s>{formatCop(cafe.compareAt)}</s> : null}
+          </span>
         </button>
 
         <button

@@ -209,6 +209,12 @@ export default function AdminOrders() {
                     {s.address2 ? `, ${s.address2}` : ''}
                     <br />
                     {s.city}, {s.region}
+                    {s.cedula ? (
+                      <>
+                        <br />
+                        Cédula/NIT: {s.cedula}
+                      </>
+                    ) : null}
                   </p>
                   <p className="admin-order__contact">
                     {s.phone ? <a href={`tel:${s.phone}`}>{s.phone}</a> : null}

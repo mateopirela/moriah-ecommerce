@@ -107,8 +107,10 @@ export const CAFES = [
     perfil: {tueste: 3, cuerpo: 4, acidez: 3},
     notes: 'Cuerpo medio-alto · Acidez balanceada',
     tags: ['Café de especialidad', '100% colombiano'],
-    // ⚠️ PRECIO PROVISIONAL: confirmar con el negocio antes de publicar.
-    price: 75000,
+    price: 50000,
+    // Precio anterior: se muestra tachado (precio de lanzamiento). Los descuentos del Club y del
+    // kit se calculan sobre `price`, no sobre este.
+    compareAt: 75000,
     currency: 'COP',
     // Tono suave tomado de los colores de la bolsa: tiñe el arco de la tarjeta.
     tono: '#f4dcae',
@@ -138,8 +140,7 @@ export const CAFES = [
     perfil: {tueste: 3, cuerpo: 3, acidez: 3},
     notes: 'Cuerpo medio · Acidez media y sedosa',
     tags: ['Café de especialidad', '100% colombiano'],
-    // ⚠️ PRECIO PROVISIONAL: confirmar con el negocio antes de publicar.
-    price: 52000,
+    price: 45000,
     currency: 'COP',
     // Tono suave tomado de los colores de la bolsa: tiñe el arco de la tarjeta.
     tono: '#c9e3da',
@@ -167,7 +168,6 @@ export const CAFES = [
     perfil: {tueste: 3, cuerpo: 3, acidez: 3},
     notes: 'Cuerpo medio · Acidez balanceada',
     tags: ['Café de especialidad', '100% colombiano'],
-    // ⚠️ PRECIO PROVISIONAL: confirmar con el negocio antes de publicar.
     price: 48000,
     currency: 'COP',
     // Tono suave tomado de los colores de la bolsa: tiñe el arco de la tarjeta.
@@ -196,8 +196,7 @@ export const CAFES = [
     perfil: {tueste: 3, cuerpo: 3, acidez: 2},
     notes: 'Cuerpo medio · Acidez súper ligera y sedosa',
     tags: ['Café de especialidad', '100% colombiano'],
-    // ⚠️ PRECIO PROVISIONAL: confirmar con el negocio antes de publicar.
-    price: 90000,
+    price: 60000,
     currency: 'COP',
     // Tono suave tomado de los colores de la bolsa: tiñe el arco de la tarjeta.
     tono: '#f5c6b8',
@@ -225,8 +224,7 @@ export const CAFES = [
     perfil: {tueste: 3, cuerpo: 3, acidez: 4},
     notes: 'Cuerpo medio · Acidez cítrica y jugosa',
     tags: ['Café de especialidad', '100% colombiano'],
-    // ⚠️ PRECIO PROVISIONAL: confirmar con el negocio antes de publicar.
-    price: 40000,
+    price: 43000,
     currency: 'COP',
     // Tono suave tomado de los colores de la bolsa: tiñe el arco de la tarjeta.
     tono: '#dfe6c0',
@@ -254,8 +252,7 @@ export const CAFES = [
     perfil: {tueste: 4, cuerpo: 3, acidez: 4},
     notes: 'Cuerpo medio · Acidez cítrica y brillante',
     tags: ['Café de especialidad', '100% colombiano'],
-    // ⚠️ PRECIO PROVISIONAL: confirmar con el negocio antes de publicar.
-    price: 38000,
+    price: 43000,
     currency: 'COP',
     // Tono suave tomado de los colores de la bolsa: tiñe el arco de la tarjeta.
     tono: '#f6d9c2',
@@ -264,6 +261,34 @@ export const CAFES = [
     quizTags: ['frutal', 'medio', 'ritual', 'solo', 'filtro', 'espresso'],
     description:
       'Castillo lavado de Pitalito, Huila, cultivado a 1.580 metros. Cuerpo medio y una acidez cítrica y brillante. Café de especialidad, 100% de origen colombiano, en bolsa de 250 g.',
+  },
+  {
+    // Café "De la casa": el de todos los días. Parte del perfil del Caturra
+    // (el más vendido) de Pitalito, Huila. Ajusta lote, altura y notas si cambian.
+    handle: 'de-la-casa',
+    title: 'De la casa',
+    tier: 'core',
+    tierLabel: 'El de siempre',
+    origin: 'Pitalito, Huila, Colombia',
+    region: 'Huila, Colombia',
+    variety: 'Caturra',
+    altitude: '1.580 msnm',
+    altitudeM: 1580,
+    body: 'Medio',
+    acidity: 'Cítrica y jugosa',
+    roast: 'Tueste medio',
+    flavor: 'Mandarina, panela y chocolate',
+    perfil: {tueste: 3, cuerpo: 3, acidez: 4},
+    notes: 'Cuerpo medio · Acidez cítrica y jugosa',
+    tags: ['Café de especialidad', '100% colombiano'],
+    price: 43000,
+    currency: 'COP',
+    tono: '#dfe6c0',
+    // Foto de la bolsa sobre granos (no es recorte).
+    image: '/images/cafe-casa-blend.webp',
+    quizTags: ['equilibrado', 'medio', 'ritual', 'solo', 'leche', 'filtro', 'inmersion'],
+    description:
+      'El café de todos los días de MORIAH: Caturra de Pitalito, Huila, cultivado a 1.580 metros. Cuerpo medio, acidez cítrica y jugosa, con notas de mandarina, panela y chocolate. Café de especialidad, 100% de origen colombiano, en bolsa de 250 g.',
   },
 ];
 

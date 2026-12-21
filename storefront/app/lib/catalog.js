@@ -24,7 +24,7 @@ export {FREE_SHIP_THRESHOLD, GRINDS, SIZES, SUBSCRIPTION, formatCop};
 export const CURRENCY = 'COP';
 
 /** Costo de envío cuando el subtotal no alcanza el umbral de envío gratis. */
-export const SHIPPING_FEE = 12000;
+export const SHIPPING_FEE = 15000;
 
 /** Redondea al múltiplo de 100 COP más cercano. */
 export function round100(n) {
@@ -44,13 +44,20 @@ export function toCents(cop) {
 export const SHIPPING_ZONES = [
   {
     id: 'baq',
-    label: 'Barranquilla y área metropolitana',
+    label: 'Barranquilla',
     fee: 6000,
     region: 'Atlántico',
-    cities: ['barranquilla', 'soledad', 'malambo', 'galapa', 'puerto colombia'],
+    cities: ['barranquilla'],
   },
-  {id: 'cartagena', label: 'Cartagena', fee: 10000, region: 'Bolívar', cities: ['cartagena', 'cartagena de indias']},
-  {id: 'santa-marta', label: 'Santa Marta', fee: 10000, region: 'Magdalena', cities: ['santa marta']},
+  {
+    id: 'baq-metro',
+    label: 'Soledad, Malambo, Galapa y Puerto Colombia',
+    fee: 12000,
+    region: 'Atlántico',
+    cities: ['soledad', 'malambo', 'galapa', 'puerto colombia'],
+  },
+  {id: 'cartagena', label: 'Cartagena', fee: 13000, region: 'Bolívar', cities: ['cartagena', 'cartagena de indias']},
+  {id: 'santa-marta', label: 'Santa Marta', fee: 13000, region: 'Magdalena', cities: ['santa marta']},
 ];
 
 /** Minúsculas, sin tildes ni espacios sobrantes: "  Bogotá " → "bogota". */
@@ -132,6 +139,7 @@ function normalizeCafe(cafe) {
     kind: 'cafe',
     title: cafe.title,
     price: cafe.price,
+    compareAtPrice: cafe.compareAt ?? null,
     image: cafe.image,
     description: cafe.description,
     badge: cafe.badge,

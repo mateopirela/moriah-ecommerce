@@ -220,13 +220,9 @@ function ProductCard({product, index, club}) {
         {product.roast && <span className="tx-col-card__roast">{product.roast}</span>}
         <div className="tx-col-card__price">
           {formatCop(price)}
+          {!club && product.compareAtPrice ? <s className="tx-col-card__antes">{formatCop(product.compareAtPrice)}</s> : null}
           {club && product.subscribable && <small> / entrega</small>}
         </div>
-        {!club && product.kind === 'cafe' && product.subscribable && (
-          <span className="tx-club-tag">
-            Club −15 %: {formatCop(Math.round((product.price * (1 - SUBSCRIPTION.discount)) / 100) * 100)}
-          </span>
-        )}
       </div>
     </Link>
   );

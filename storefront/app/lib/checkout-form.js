@@ -8,11 +8,19 @@ const phone = z
   .max(20, 'Ingresa un teléfono válido')
   .regex(/^[+\d\s()-]+$/, 'Ingresa un teléfono válido');
 
+/** Cédula o NIT: se aceptan puntos, espacios y guion, y se guarda solo con dígitos. */
+const cedula = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/[.\s-]/g, ''))
+  .pipe(z.string().regex(/^\d{5,12}$/, 'Ingresa tu cédula o NIT, solo números'));
+
 /** Datos de contacto + envío compartidos por checkout y suscripción. */
 export const ShippingSchema = z.object({
   name: z.string().trim().min(2, 'Ingresa tu nombre completo').max(120),
   email: z.string().trim().toLowerCase().email('Ingresa un correo válido'),
   phone,
+  cedula,
   address: z.string().trim().min(5, 'Ingresa la dirección de entrega').max(200),
   address2: z.string().trim().max(120).optional().default(''),
   city: z.string().trim().min(2, 'Ingresa la ciudad').max(80),
@@ -20,15 +28,19 @@ export const ShippingSchema = z.object({
   notes: z.string().trim().max(500, 'Máximo 500 caracteres').optional().default(''),
 });
 
+/** Contacto de pedidos de negocio: el NIT ya se pide en su propio campo. */
+export const BusinessContactSchema = ShippingSchema.omit({cedula: true});
+
 /**
  * @param {FormData} formData
+ * @param {z.ZodTypeAny} [schema] el de negocios omite la cédula: ya piden el NIT.
  * @returns {{success: true, data: z.infer<typeof ShippingSchema>} | {success: false, errors: Record<string,string>, values: Record<string,string>}}
  */
-export function parseShipping(formData) {
+export function parseShipping(formData, schema = ShippingSchema) {
   const values = Object.fromEntries(
     [...formData.entries()].filter(([, v]) => typeof v === 'string'),
   );
-  const result = ShippingSchema.safeParse(values);
+  const result = schema.safeParse(values);
   if (result.success) return {success: true, data: result.data};
   const errors = {};
   for (const [key, messages] of Object.entries(result.error.flatten().fieldErrors)) {
@@ -37,10 +49,28 @@ export function parseShipping(formData) {
   return {success: false, errors, values};
 }
 
+/**
+ * Casillas de aceptación del checkout. Se validan en el servidor: la autorización
+ * de datos (Ley 1581 de 2012) debe ser previa y expresa, no basta con "al pagar aceptas".
+ * @param {FormData} formData
+ * @returns {Record<string,string>}
+ */
+export function consentErrors(formData) {
+  const errors = {};
+  if (formData.get('acceptTerms') !== 'on') {
+    errors.acceptTerms = 'Acepta los términos y condiciones para continuar';
+  }
+  if (formData.get('acceptData') !== 'on') {
+    errors.acceptData = 'Autoriza el tratamiento de tus datos personales para continuar';
+  }
+  return errors;
+}
+
 /** Objeto de envío que se guarda en el pedido / la suscripción. */
 export function toShippingRecord(data) {
   return {
     name: data.name,
+    cedula: data.cedula,
     phone: data.phone,
     address: data.address,
     address2: data.address2 || null,

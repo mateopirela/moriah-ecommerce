@@ -1568,6 +1568,8 @@ main:not(:has(.tx-banner)) { padding-top: var(--header-total); }
   margin-bottom: var(--space-2);
 }
 .freeship__label { color: var(--tx-ink-soft); }
+.freeship__hint { margin: 0.25rem 0 0.5rem; font-size: 0.85rem; color: var(--tx-ink-soft); }
+.freeship__hint a { color: inherit; font-weight: 600; text-decoration: underline; }
 .freeship__track {
   background: rgba(25, 51, 47, 0.12);
   height: 8px;

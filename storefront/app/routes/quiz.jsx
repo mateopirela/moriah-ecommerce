@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {Link, useFetcher, useNavigate, useSearchParams} from 'react-router';
+import {Link, useNavigate, useSearchParams} from 'react-router';
 import {SIZES, formatCop, subscriptionPrice, GRINDS} from '~/data/cafes';
 import {unitPrice} from '~/lib/catalog';
 import {AddToCartButton} from '~/components/AddToCartButton';
@@ -272,48 +272,17 @@ function QuizResult({indices, onRestart}) {
   );
 }
 
-/* Correo opcional, después del resultado y sin ventanas encima. */
+/* Invitación al Club de la Memoria (suscripción −15 %), después del resultado. */
 function SaveByEmail() {
-  const fetcher = useFetcher();
-  const sent = fetcher.data?.ok === true;
-  const error = fetcher.data?.ok === false ? fetcher.data.error : null;
-
   return (
-    <aside className="tx-quiz__save" aria-label="Guardar mi resultado">
-      {sent ? (
-        <p role="status">
-          ¡Listo! Tu código es <strong>MIPRIMERTINTO10</strong>: úsalo en el carrito
-          para tener 10% de descuento.
-        </p>
-      ) : (
-        <>
-          <p>
-            <strong>¿Quieres un 10% en tu primer café?</strong> Déjanos tu correo y
-            te enviamos el código. Es opcional.
-          </p>
-          <fetcher.Form method="post" action="/api/newsletter" className="tx-quiz__save-form">
-            <label htmlFor="quiz-email" className="sr-only">
-              Tu correo electrónico
-            </label>
-            <input
-              id="quiz-email"
-              type="email"
-              name="email"
-              required
-              placeholder="tu@correo.com"
-              autoComplete="email"
-            />
-            <button type="submit" className="tx-btn tx-btn--peq" disabled={fetcher.state !== 'idle'}>
-              Enviarme el código
-            </button>
-          </fetcher.Form>
-          {error ? (
-            <p className="tx-quiz__error" role="alert">
-              {error}
-            </p>
-          ) : null}
-        </>
-      )}
+    <aside className="tx-quiz__save" aria-label="Club de la Memoria">
+      <p>
+        <strong>¿Te gustó tu resultado? Recíbelo cada mes con 15 % de descuento.</strong>{' '}
+        Es el Club de la Memoria: café de regalo en tu primer pedido, y pausas o cancelas cuando quieras.
+      </p>
+      <Link className="tx-btn tx-btn--peq" to="/suscripcion">
+        Unirme al Club
+      </Link>
     </aside>
   );
 }

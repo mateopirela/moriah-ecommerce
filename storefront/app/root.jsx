@@ -26,6 +26,7 @@ import lineasStyles from '~/styles/lineas.css?url';
 import promesasStyles from '~/styles/promesas.css?url';
 import origenStyles from '~/styles/origen.css?url';
 import aboutStyles from '~/styles/about.css?url';
+import negociosStyles from '~/styles/negocios.css?url';
 import {PageLayout} from '~/components/PageLayout';
 import {Tracking} from '~/components/Tracking';
 import {useNonce} from '~/lib/nonce';
@@ -101,6 +102,7 @@ export function Layout({children}) {
         <link rel="stylesheet" href={promesasStyles}></link>
         <link rel="stylesheet" href={origenStyles}></link>
         <link rel="stylesheet" href={aboutStyles}></link>
+        <link rel="stylesheet" href={negociosStyles}></link>
         <Meta />
         <Links />
         {/* Marca que JS está disponible ANTES del primer paint: el

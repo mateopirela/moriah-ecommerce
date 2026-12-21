@@ -6,7 +6,8 @@ import {IconShield} from '~/components/Icons';
 import {loadCart} from '~/lib/cart.server';
 import {FREE_SHIP_THRESHOLD, formatCop, shippingRates, shippingZone, toCents} from '~/lib/catalog';
 import {withShipping} from '~/lib/cart';
-import {parseShipping, toShippingRecord} from '~/lib/checkout-form';
+import {consentErrors, parseShipping, toShippingRecord} from '~/lib/checkout-form';
+import {ConsentFields} from '~/components/ConsentFields';
 import {useFocusFirstError} from '~/lib/useFocusFirstError';
 import {getDb} from '~/db/client.server';
 import {databaseConfigured, siteUrl} from '~/lib/env.server';
@@ -30,9 +31,14 @@ export async function action({request}) {
     return data({errors: {general: 'El pago en línea no está disponible en este momento.'}}, {status: 503});
   }
 
-  const parsed = parseShipping(await request.formData());
-  if (!parsed.success) {
-    return data({errors: parsed.errors, values: parsed.values}, {status: 422});
+  const formData = await request.formData();
+  const parsed = parseShipping(formData);
+  const errors = {...(parsed.success ? {} : parsed.errors), ...consentErrors(formData)};
+  if (Object.keys(errors).length) {
+    return data(
+      {errors, values: parsed.success ? Object.fromEntries(formData) : parsed.values},
+      {status: 422},
+    );
   }
   const form = parsed.data;
   // El envío depende de la ciudad: se recalcula aquí, en el servidor, con la ciudad enviada.
@@ -52,7 +58,7 @@ export async function action({request}) {
     items: orderItemsFromCart(cart),
     amountCents: toCents(priced.total),
     shippingCents: toCents(priced.shipping),
-    shipping: toShippingRecord(form),
+    shipping: {...toShippingRecord(form), dataConsentAt: new Date().toISOString()},
     notes: notes || null,
   });
 
@@ -249,6 +255,7 @@ export default function Checkout() {
                 tarjeta.
               </span>
             </p>
+            <ConsentFields errors={errors} values={actionData?.values} />
             <button
               className="co__pagar"
               type="submit"
@@ -272,11 +279,6 @@ export default function Checkout() {
                 completar tu pedido.
               </p>
             )}
-            <p className="checkout__legal">
-              Al pagar aceptas nuestros{' '}
-              <Link to="/policies/terms-of-service">términos y condiciones</Link> y la{' '}
-              <Link to="/policies/privacy-policy">política de datos personales</Link>.
-            </p>
           </fieldset>
         </Form>
       </div>

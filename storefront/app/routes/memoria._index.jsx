@@ -97,8 +97,7 @@ export async function action({request}) {
     }
   }
 
-  // Redirect to thank-you page with discount code
-  return redirect(`/memoria/gracias?code=${encodeURIComponent('MIPRIMERTINTO10')}`);
+  return redirect('/memoria/gracias');
 }
 
 
@@ -142,15 +141,15 @@ export default function MemoryBankPage() {
           <ul className="memory-benefits__grid">
             <li>
               <span className="memory-benefits__figure" aria-hidden="true">
-                10%
+                15%
               </span>
-              <p>Descuento en tu primera compra</p>
+              <p>De descuento en cada entrega del Club de la Memoria</p>
             </li>
             <li>
               <span className="memory-benefits__figure" aria-hidden="true">
                 <IconGift width={34} height={34} />
               </span>
-              <p>Entrada al Club de la Memoria</p>
+              <p>Café de regalo en tu primer pedido del Club</p>
             </li>
             <li>
               <span className="memory-benefits__figure" aria-hidden="true">

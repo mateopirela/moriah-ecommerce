@@ -6,7 +6,7 @@
 export const POLICIES = {
   'shipping-policy': {
     title: 'Política de envíos',
-    updated: '2026-08-28',
+    updated: '2026-12-21',
     sections: [
       {
         heading: 'Cobertura y tiempos',
@@ -14,7 +14,7 @@ export const POLICIES = {
       },
       {
         heading: 'Costo del envío',
-        body: 'El envío tiene un costo fijo de $12.000 y es gratis en pedidos desde $100.000 (antes de descuentos). El costo se muestra siempre en el carrito antes de pagar.',
+        body: 'El envío a Barranquilla cuesta $6.000; a Soledad, Malambo, Galapa y Puerto Colombia $12.000; a Cartagena y Santa Marta $13.000, y al resto del país $15.000. Es gratis en pedidos desde $100.000 (antes de descuentos). El costo se muestra siempre en el carrito antes de pagar.',
       },
       {
         heading: 'Suscripciones del Club de la Memoria',

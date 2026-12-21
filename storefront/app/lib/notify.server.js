@@ -57,6 +57,7 @@ export function orderPaidEmail(order, customer, adminUrl) {
     '',
     `Enviar a: ${s.name ?? ''}`,
     ...address,
+    ...(s.cedula ? [`Cédula/NIT: ${s.cedula}`] : []),
     `Tel: ${s.phone ?? customer?.phone ?? ''}`,
     `Correo: ${customer?.email ?? ''}`,
     order.notes ? `Notas: ${order.notes}` : null,
@@ -78,7 +79,7 @@ export function orderPaidEmail(order, customer, adminUrl) {
     )
     .join('')}</table>
 <p style="margin:0 0 4px"><strong>Enviar a</strong></p>
-<p style="margin:0 0 16px;line-height:1.5">${[s.name, ...address].map(escapeHtml).join('<br>')}<br>
+<p style="margin:0 0 16px;line-height:1.5">${[s.name, ...address].map(escapeHtml).join('<br>')}<br>${s.cedula ? `Cédula/NIT: ${escapeHtml(s.cedula)}<br>` : ''}
 Tel: ${escapeHtml(s.phone ?? customer?.phone ?? '')}<br>
 ${escapeHtml(customer?.email ?? '')}</p>
 ${order.notes ? `<p style="margin:0 0 16px"><strong>Notas:</strong> ${escapeHtml(order.notes)}</p>` : ''}

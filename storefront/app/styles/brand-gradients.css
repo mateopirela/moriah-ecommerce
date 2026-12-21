@@ -112,9 +112,9 @@
   .tx-col-card__cta { z-index: 3; background: var(--tx-gold, #cf8e08); color: var(--tx-ink); }
 }
 
-/* Tablet: el menú completo no cabe junto al logo (se solapaba hasta ~1000px),
+/* Tablet: el menú completo no cabe junto al logo (con 7 entradas se solapa hasta ~1200px),
    así que se usa el menú de hamburguesa también en esos anchos. */
-@media (max-width: 1024px) {
+@media (max-width: 1199px) {
   .header-menu-desktop { display: none; }
   .header-menu-mobile-toggle {
     display: inline-flex;
@@ -427,3 +427,11 @@ ul.cart-envio-tarifas { margin: 0 0 0.5rem; padding: 0; list-style: none; displa
 ul.cart-envio-tarifas li { font-size: 0.8rem; line-height: 1.35; color: var(--tx-muted, #5b6b67); }
 ul.cart-envio-tarifas strong { color: var(--tx-ink, #19332f); }
 .checkout__envio-nota p { margin: 0 0 0.5rem; }
+
+/* Precio anterior tachado (café en promoción) */
+.tx-cafe__antes, .otros__antes, .tx-col-card__antes, .tx-banner__cafe-antes {
+  margin-left: 0.5rem;
+  font-size: 0.82em;
+  font-weight: 400;
+  opacity: 0.65;
+}
