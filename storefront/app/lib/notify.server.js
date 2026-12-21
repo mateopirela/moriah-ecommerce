@@ -8,7 +8,7 @@
  * correo dueño de la cuenta. Por eso al cliente solo se le escribe con EMAIL_FROM.
  * Sin esas variables no hace nada.
  */
-import {CONTACT} from '~/data/contact';
+import {CONTACT, whatsappUrl} from '~/data/contact';
 import {formatCop} from '~/lib/catalog';
 import {env, siteUrl} from '~/lib/env.server';
 
@@ -89,18 +89,42 @@ ${order.notes ? `<p style="margin:0 0 16px"><strong>Notas:</strong> ${escapeHtml
   return {subject, text, html};
 }
 
+/** Colores y tipografías de la marca (app/styles/tokens.css), fijos porque el correo no carga CSS. */
+const BRAND = {
+  pine: '#19332f',
+  pineDeep: '#10221f',
+  gold: '#cf8e08',
+  goldText: '#845c0a',
+  cream: '#faf4e6',
+  alabaster: '#f0debd',
+  border: '#e2caa0',
+  ink: '#1a1a1a',
+  muted: '#5c574e',
+  serif: "Georgia, 'Times New Roman', serif",
+  sans: "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+};
+
+/** Etiqueta pequeña en mayúsculas, como los "eyebrow" del sitio. @param {string} text */
+function emailLabel(text) {
+  return `<p style="margin:0 0 6px;font-size:12px;line-height:1.4;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:${BRAND.goldText}">${escapeHtml(text)}</p>`;
+}
+
 /**
  * Asunto, texto y HTML de un correo al cliente, todos con el mismo formato.
+ * `highlight` es un dato que debe verse de primero (la guía de envío) y `notes` son los
+ * párrafos que van después de ese dato.
  * @param {{
  *   subject: string,
  *   customer: {name?: string}|null,
  *   title: string,
  *   paragraphs: string[],
+ *   highlight?: {label: string, value: string}|null,
+ *   notes?: string[],
  *   order?: any,
  *   buttons?: {label: string, url: string}[],
  * }} input
  */
-function customerEmail({subject, customer, title, paragraphs, order, buttons = []}) {
+function customerEmail({subject, customer, title, paragraphs, highlight = null, notes = [], order, buttons = []}) {
   const firstName = String(customer?.name ?? '').trim().split(/\s+/)[0];
   const greeting = firstName ? `Hola ${firstName},` : 'Hola,';
   const help = `¿Dudas? Responde este correo o escríbenos al WhatsApp ${CONTACT.phoneDisplay}.`;
@@ -113,6 +137,8 @@ function customerEmail({subject, customer, title, paragraphs, order, buttons = [
     greeting,
     '',
     ...paragraphs.flatMap((p) => [p, '']),
+    ...(highlight ? [`${highlight.label}: ${highlight.value}`, ''] : []),
+    ...notes.flatMap((p) => [p, '']),
     ...(order
       ? [
           `Pedido ${order.reference}`,
@@ -130,36 +156,76 @@ function customerEmail({subject, customer, title, paragraphs, order, buttons = [
     'MORIAH Café',
   ].join('\n');
 
-  const orderHtml = order
-    ? `<p style="margin:24px 0 8px;color:#666">Pedido ${escapeHtml(order.reference)}</p>
-<table style="width:100%;border-collapse:collapse;margin-bottom:16px">${items
-        .map(
-          (i) =>
-            `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${escapeHtml(i.line)}</td><td style="padding:6px 0;border-bottom:1px solid #eee;text-align:right">${escapeHtml(i.total)}</td></tr>`,
-        )
-        .join('')}${
-        shippingCost
-          ? `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">Envío</td><td style="padding:6px 0;border-bottom:1px solid #eee;text-align:right">${escapeHtml(shippingCost)}</td></tr>`
-          : ''
-      }<tr><td style="padding:6px 0"><strong>Total</strong></td><td style="padding:6px 0;text-align:right"><strong>${escapeHtml(total)}</strong></td></tr></table>
-<p style="margin:0 0 4px"><strong>Enviar a</strong></p>
-<p style="margin:0 0 16px;line-height:1.5">${[shipping.name, ...addressLines(shipping)].filter(Boolean).map(escapeHtml).join('<br>')}</p>`
+  const site = siteUrl();
+  const paragraph = (p) =>
+    `<p style="margin:0 0 14px;font-size:16px;line-height:1.6;color:${BRAND.ink}">${escapeHtml(p)}</p>`;
+  const row = (label, value, {last = false, strong = false} = {}) => {
+    const cell = `padding:10px 0;${last ? '' : `border-bottom:1px solid ${BRAND.border};`}font-size:15px;line-height:1.5;color:${BRAND.ink}`;
+    const wrap = (v) => (strong ? `<strong>${v}</strong>` : v);
+    return `<tr><td style="${cell}">${wrap(escapeHtml(label))}</td><td align="right" style="${cell};white-space:nowrap;padding-left:16px">${wrap(escapeHtml(value))}</td></tr>`;
+  };
+
+  const highlightHtml = highlight
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 20px"><tr><td style="padding:16px 18px;background:${BRAND.cream};border-left:4px solid ${BRAND.gold};border-radius:6px">
+${emailLabel(highlight.label)}
+<p style="margin:0;font-size:18px;line-height:1.4;font-weight:700;color:${BRAND.pine}">${escapeHtml(highlight.value)}</p>
+</td></tr></table>`
     : '';
 
-  const html = `<div style="font-family:system-ui,sans-serif;max-width:560px;color:#1d1d1b;line-height:1.5">
-<p style="margin:0 0 24px;letter-spacing:.2em;font-weight:600;color:#19332f">MORIAH</p>
-<h2 style="margin:0 0 16px">${escapeHtml(title)}</h2>
-<p style="margin:0 0 12px">${escapeHtml(greeting)}</p>
-${paragraphs.map((p) => `<p style="margin:0 0 12px">${escapeHtml(p)}</p>`).join('\n')}
+  const orderHtml = order
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:26px 0 0"><tr><td style="padding-top:22px;border-top:1px solid ${BRAND.border}">
+${emailLabel(`Pedido ${order.reference}`)}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px">${items
+        .map((i) => row(i.line, i.total))
+        .join('')}${shippingCost ? row('Envío', shippingCost) : ''}${row('Total', total, {last: true, strong: true})}</table>
+${emailLabel('Enviar a')}
+<p style="margin:0;font-size:15px;line-height:1.6;color:${BRAND.ink}">${[shipping.name, ...addressLines(shipping)].filter(Boolean).map(escapeHtml).join('<br>')}</p>
+</td></tr></table>`
+    : '';
+
+  const buttonsHtml = buttons
+    .map(
+      (b) =>
+        `<p style="margin:20px 0 6px"><a href="${escapeHtml(b.url)}" style="display:inline-block;background:${BRAND.gold};color:${BRAND.pineDeep};padding:13px 26px;border-radius:999px;font-size:15px;font-weight:700;text-decoration:none">${escapeHtml(b.label)}</a></p>`,
+    )
+    .join('\n');
+
+  const helpUrl = whatsappUrl(
+    order ? `Hola MORIAH, tengo una duda sobre mi pedido ${order.reference}.` : 'Hola MORIAH, tengo una duda.',
+  );
+
+  const html = `<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(subject)}</title>
+</head>
+<body style="margin:0;padding:0;background:${BRAND.cream};font-family:${BRAND.sans};color:${BRAND.ink}">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(paragraphs[0] ?? title)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.cream}"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td align="center" style="padding:28px 24px;background:${BRAND.pine};border-radius:14px 14px 0 0">
+<a href="${escapeHtml(site)}" style="text-decoration:none"><img src="${escapeHtml(site)}/images/logo-moriah.png" width="92" height="92" alt="MORIAH" style="display:block;border:0;font-family:${BRAND.serif};font-size:24px;letter-spacing:.2em;color:${BRAND.alabaster}"></a>
+</td></tr>
+<tr><td style="padding:32px 28px 30px;background:#ffffff">
+<h1 style="margin:0 0 18px;font-family:${BRAND.serif};font-size:28px;line-height:1.2;font-weight:400;color:${BRAND.pine}">${escapeHtml(title)}</h1>
+${paragraph(greeting)}
+${paragraphs.map(paragraph).join('\n')}
+${highlightHtml}
+${notes.map(paragraph).join('\n')}
+${buttonsHtml}
 ${orderHtml}
-${buttons
-  .map(
-    (b) =>
-      `<p style="margin:16px 0"><a href="${escapeHtml(b.url)}" style="display:inline-block;background:#19332f;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">${escapeHtml(b.label)}</a></p>`,
-  )
-  .join('\n')}
-<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #eee;color:#666;font-size:14px">${escapeHtml(help)}</p>
-</div>`;
+</td></tr>
+<tr><td align="center" style="padding:24px 28px 26px;background:${BRAND.pine};border-radius:0 0 14px 14px">
+<p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:${BRAND.alabaster}">${escapeHtml(help)}</p>
+<p style="margin:0 0 16px"><a href="${escapeHtml(helpUrl)}" style="display:inline-block;padding:10px 20px;border:1px solid ${BRAND.gold};border-radius:999px;font-size:14px;font-weight:700;color:${BRAND.alabaster};text-decoration:none">Escribir por WhatsApp</a></p>
+<p style="margin:0;font-family:${BRAND.serif};font-size:14px;font-style:italic;color:${BRAND.alabaster}">MORIAH Café · Un café para el alma</p>
+</td></tr>
+</table>
+</td></tr></table>
+</body>
+</html>`;
 
   return {subject, text, html};
 }
@@ -185,15 +251,18 @@ export function orderConfirmationEmail(order, customer) {
  * @param {{name?: string}|null} customer
  */
 export function orderShippedEmail(order, customer) {
+  const city = String(order.shipping?.city ?? '').trim();
   return customerEmail({
     subject: `Tu café va en camino · Pedido ${order.reference}`,
     customer,
     title: 'Tu café va en camino',
-    paragraphs: [
-      'Tu pedido ya salió.',
+    paragraphs: [`Ya despachamos tu pedido y va ${city ? `camino a ${city}` : 'en camino'}.`],
+    highlight: order.tracking ? {label: 'Guía de envío', value: order.tracking} : null,
+    notes: [
       order.tracking
-        ? `Guía de envío: ${order.tracking}`
-        : 'Si necesitas la guía de envío, escríbenos y te la compartimos.',
+        ? 'Con ese número puedes seguirlo en la página de la transportadora.'
+        : 'Si quieres la guía de envío, escríbenos y te la pasamos.',
+      'Gracias por tu compra. Esperamos que lo disfrutes.',
     ],
     order,
   });
