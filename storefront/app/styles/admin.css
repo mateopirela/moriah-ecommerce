@@ -65,6 +65,7 @@
 
 .admin__list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding: 0;
   list-style: none;
@@ -143,6 +144,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 .admin-order__notes {
@@ -150,8 +152,6 @@
 }
 
 .admin-order__actions {
-  /* reset.css limita todos los forms a 400px en escritorio. */
-  max-width: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
