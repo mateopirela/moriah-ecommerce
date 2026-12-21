@@ -35,7 +35,7 @@ describe('cart lines', () => {
   });
 
   it('updates and removes lines', () => {
-    let lines = addLine([], {handle: 'pocillo-de-verdad', quantity: 1});
+    let lines = addLine([], {handle: 'gorra-la-pausa', quantity: 1});
     const id = lines[0].id;
     lines = updateLine(lines, id, 4);
     expect(lines[0].quantity).toBe(4);
@@ -79,7 +79,7 @@ describe('buildCart totals', () => {
   it('exposes readable options for cafés only', () => {
     const cart = buildCart([
       {handle: 'pacamara', size: '250 g', grind: 'Molida fina (espresso)', quantity: 1},
-      {handle: 'tote-bag-abundancia', quantity: 1},
+      {handle: 'gorra-la-pausa', quantity: 1},
     ]);
     expect(cart.lines[0].options.map((o) => o.value)).toEqual(['250 g', 'Molida fina (espresso)']);
     expect(cart.lines[1].options).toEqual([]);
@@ -98,7 +98,8 @@ describe('catalog', () => {
   it('builds collections from the local data', () => {
     expect(getCollection('cafes').products.every((p) => p.kind === 'cafe')).toBe(true);
     expect(getCollection('micro-lotes').products.map((p) => p.handle)).toEqual(['bourbon-rosado', 'pacamara', 'tabi', 'geisha']);
-    expect(getCollection('pocillos').products.map((p) => p.handle)).toEqual(['pocillo-de-verdad']);
+    expect(getCollection('para-vestir').products.map((p) => p.handle)).toEqual(['gorra-la-pausa', 'sueter-el-afan']);
+    expect(getCollection('pocillos')).toBeNull();
     expect(getCollection('all').products.length).toBeGreaterThan(5);
     expect(getCollection('nope')).toBeNull();
   });

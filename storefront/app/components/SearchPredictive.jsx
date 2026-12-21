@@ -3,7 +3,7 @@ import {Link, useNavigate} from 'react-router';
 import {useAside} from '~/components/Aside';
 import {formatCop} from '~/lib/catalog';
 
-const SUGERENCIAS = ['bourbon', 'pacamara', 'tabi', 'pocillo'];
+const SUGERENCIAS = ['bourbon', 'pacamara', 'tabi', 'gorra'];
 
 /**
  * Búsqueda instantánea sobre el catálogo (panel lateral).

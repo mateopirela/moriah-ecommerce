@@ -59,8 +59,8 @@ export const meta = ({data}) => {
 };
 
 /** @param {import('react-router').LoaderFunctionArgs} args */
-/** Cafés que salieron del catálogo: sus enlaces viejos llevan a la colección. */
-const RETIRED_COFFEES = new Set(['blend-catillo-caturra']);
+/** Productos que salieron del catálogo: sus enlaces viejos llevan a la colección. */
+const RETIRED_COFFEES = new Set(['blend-catillo-caturra', 'pocillo-de-verdad', 'tote-bag-abundancia']);
 
 export function loader({params, request}) {
   const product = getProduct(params.handle);

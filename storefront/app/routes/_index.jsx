@@ -33,7 +33,7 @@ export function loader({request}) {
   return {cafes: CAFES, origin: siteUrl(request)};
 }
 
-/** Pon `true` cuando el merch (caja, pocillo, tote, gorra) esté listo para vender. */
+/** Pon `true` cuando el merch (caja, gorra, suéter) esté listo para vender. */
 const SHOW_INFALTABLES = false;
 
 export default function Homepage() {

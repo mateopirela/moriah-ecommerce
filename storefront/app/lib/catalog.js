@@ -396,7 +396,7 @@ export function searchProducts(query) {
  * @param {number} [limit]
  */
 export function upsellSuggestions(excludeHandles, limit = 2) {
-  const priority = ['kit-tres-origenes', 'bourbon-rosado', 'pocillo-de-verdad', 'pacamara'];
+  const priority = ['kit-tres-origenes', 'bourbon-rosado', 'pacamara'];
   const all = allProducts();
   const ranked = [
     ...priority.map((h) => all.find((p) => p.handle === h)).filter(Boolean),

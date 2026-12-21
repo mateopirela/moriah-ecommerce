@@ -18,28 +18,6 @@ export const MERCH = [
       'El nombre definitivo para tu producto estrella de regalo. Al entregar el molino, el pocillo y el café, estás entregando la herramienta para heredar una tradición.',
   },
   {
-    handle: 'pocillo-de-verdad',
-    title: 'Pocillo De Verdad',
-    category: 'pocillos',
-    badge: 'El ritual',
-    price: 58000,
-    image: '/images/producto-bolsa.webp',
-    short: 'No es un mug genérico de oficina. Es el contenedor de un ritual real.',
-    description:
-      'Inspirado en la promesa del manifiesto de "compartir un tinto de verdad". No es un mug genérico de oficina, es el contenedor de un ritual real.',
-  },
-  {
-    handle: 'tote-bag-abundancia',
-    title: 'Tote Bag Abundancia',
-    category: 'accesorios',
-    badge: 'Para cargar lo que importa',
-    price: 75000,
-    image: '/images/merch-tote-bag.webp',
-    short: 'Un guiño a "la abundancia de esas mañanas".',
-    description:
-      'Un guiño sutil a "la abundancia de esas mañanas", ideal para cargar todo lo que importa en el día a día.',
-  },
-  {
     handle: 'gorra-la-pausa',
     title: 'Gorra La Pausa',
     category: 'para-vestir',
@@ -65,9 +43,7 @@ export const MERCH = [
 
 /** Categorías para el menú de navegación (estilo Tropicalia → "Merch"). */
 export const MERCH_CATEGORIES = [
-  {handle: 'pocillos', title: 'Pocillos'},
   {handle: 'para-vestir', title: 'Para vestir'},
-  {handle: 'accesorios', title: 'Accesorios'},
   {handle: 'caja-regalo', title: 'Caja regalo'},
 ];
 

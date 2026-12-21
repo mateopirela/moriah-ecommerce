@@ -19,9 +19,7 @@ const SHOP_FILTERS = [
   {handle: 'all', label: 'Todos'},
   {handle: 'cafes', label: 'Cafés'},
   {handle: 'merch', label: 'Merch'},
-  {handle: 'pocillos', label: 'Pocillos'},
   {handle: 'para-vestir', label: 'Para vestir'},
-  {handle: 'accesorios', label: 'Accesorios'},
   {handle: 'caja-regalo', label: 'Caja regalo'},
 ];
 
