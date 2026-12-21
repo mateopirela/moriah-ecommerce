@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {Link, useFetcher} from 'react-router';
+import {Link} from 'react-router';
 import {BUNDLE, CAFES, bundlePrice, formatCop, getCafe, subscriptionPrice} from '~/data/cafes';
 import {MERCH} from '~/data/merch';
 import {PromesasStrip} from '~/components/PromesasStrip';
@@ -48,7 +48,6 @@ export default function Homepage() {
       <OrigenSection />
       <Testimonials />
       <BlogSection />
-      <NewsletterSection />
     </div>
   );
 }
@@ -243,16 +242,16 @@ const PRECIO_DESDE = Math.min(...CAFES.map((c) => c.price));
 const KIT_PRECIO = bundlePrice();
 const KIT_SUMA = BUNDLE.includes.reduce((acc, h) => acc + (getCafe(h)?.price ?? 0), 0);
 
-/** Café de la casa: aún no está en el catálogo, por eso va aparte (enlaza a todos los cafés). */
+/** Café de la casa: va primero en la fila (con foto de la bolsa); su ficha está en el catálogo. */
 const CASA = {
-  handle: 'casa',
+  handle: 'de-la-casa',
   title: 'De la casa',
-  notas: 'Chocolate, panela y nuez',
+  notas: 'Mandarina, panela y chocolate',
   img: '/images/cafe-casa-blend.webp',
   // Foto de la bolsa sobre granos (no es un recorte): se muestra a pleno panel.
   foto: true,
-  to: '/collections/cafes',
-  precio: 42990,
+  to: '/products/de-la-casa',
+  precio: getCafe('de-la-casa')?.price ?? 43000,
 };
 
 const CARDS_CAFE = [
@@ -266,7 +265,7 @@ const CARDS_CAFE = [
     precio: CASA.precio,
     chip: 'El de siempre',
   },
-  ...CAFES.map((c) => ({
+  ...CAFES.filter((c) => c.handle !== CASA.handle).map((c) => ({
     key: c.handle,
     title: c.title,
     notas: c.flavor ?? c.notes,
@@ -468,49 +467,4 @@ function InfaltablesSection() {
 /* ============================================================
    VALUE PROPS — franja de confianza (SVG, sin emojis)
    ============================================================ */
-/* ============================================================
-   NEWSLETTER — Club de la Memoria (captura de email)
-   ============================================================ */
-function NewsletterSection() {
-  const fetcher = useFetcher();
-  const sent = fetcher.data?.ok === true;
-
-  return (
-    <section className="tx-newsletter" id="club">
-      <div className="tx-container tx-newsletter__inner" data-reveal>
-        <span className="tx-eyebrow">Club de la Memoria</span>
-        <h2 className="tx-display tx-h2 tx-newsletter__title">
-          Tu primer café, con <em>10% de regalo</em>
-        </h2>
-        <p className="tx-newsletter__lede">
-          Únete y recibe historias de origen, lanzamientos de micro-lotes y un
-          10% de descuento en tu primer pedido.
-        </p>
-        {sent ? (
-          <p className="tx-newsletter__ok" role="status">
-            ¡Listo! Tu código es <strong>MIPRIMERTINTO10</strong>: úsalo en el carrito.
-          </p>
-        ) : (
-          <fetcher.Form method="post" action="/api/newsletter" className="tx-newsletter__form">
-            <label htmlFor="newsletter-email" className="sr-only">
-              Tu correo electrónico
-            </label>
-            <input
-              id="newsletter-email"
-              type="email"
-              name="email"
-              required
-              placeholder="tu@correo.com"
-              autoComplete="email"
-            />
-            <button type="submit" className="tx-btn">
-              Quiero mi 10%
-            </button>
-          </fetcher.Form>
-        )}
-      </div>
-    </section>
-  );
-}
-
 /** @typedef {import('./+types/_index').Route} Route */

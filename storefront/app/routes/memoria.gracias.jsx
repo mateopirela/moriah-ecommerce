@@ -1,11 +1,10 @@
-import {useSearchParams} from 'react-router';
 import {NOINDEX} from '~/lib/seo';
 import {Link} from 'react-router';
 import {IconArrowRight, IconCheck} from '~/components/Icons';
 
 export const meta = () => [
   {title: '¡Gracias! Tu historia es valiosa'},
-  {name: 'description', content: 'Tu memoria ha sido recibida. Aquí está tu código de descuento.'},
+  {name: 'description', content: 'Tu memoria ha sido recibida. Únete al Club de la Memoria.'},
   NOINDEX,
 ];
 
@@ -14,9 +13,6 @@ export const meta = () => [
  * Displays discount code and next steps.
  */
 export default function GraciasPage() {
-  const [params] = useSearchParams();
-  const discountCode = params.get('code') || 'MIPRIMERTINTO10';
-
   return (
     <div className="gracias-page">
       {/* Success Hero */}
@@ -41,7 +37,7 @@ export default function GraciasPage() {
         </div>
       </section>
 
-      {/* Discount Code */}
+      {/* Club de la Memoria */}
       <section className="section section--cream">
         <div className="container" style={{maxWidth: '600px'}}>
           <div style={{
@@ -52,54 +48,17 @@ export default function GraciasPage() {
             textAlign: 'center',
             marginBottom: '2rem',
           }}>
-            <p style={{
-              color: 'var(--text-dark)',
-              fontSize: '0.95rem',
-              marginBottom: '1rem',
-              fontWeight: 500,
-            }}>
-              Tu código de descuento en la primera compra:
+            <h2 className="display-h3" style={{marginBottom: '1rem'}}>
+              Recibe tu café cada mes con 15% de descuento
+            </h2>
+            <p style={{color: 'var(--text-dark)', fontSize: '0.95rem', lineHeight: 1.6, marginBottom: '1.5rem'}}>
+              Únete al Club de la Memoria: café de regalo en tu primer pedido,
+              y pausas o cancelas cuando quieras.
             </p>
-            <div style={{
-              backgroundColor: 'var(--primary)',
-              color: 'var(--cream-50)',
-              padding: '1.5rem',
-              borderRadius: '4px',
-              marginBottom: '1rem',
-              fontFamily: 'monospace',
-              fontSize: '2rem',
-              letterSpacing: '2px',
-              fontWeight: 700,
-              userSelect: 'all',
-            }}>
-              {discountCode}
-            </div>
-            <p style={{
-              color: 'var(--gold-400)',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-            }}>
-              10% de descuento. Vale para cualquier café o suscripción.
-            </p>
-          </div>
-
-          <div style={{
-            backgroundColor: 'var(--cream-100)',
-            borderLeft: '4px solid var(--gold-400)',
-            padding: '1.5rem',
-            borderRadius: '4px',
-            marginBottom: '2rem',
-          }}>
-            <p style={{
-              color: 'var(--text-dark)',
-              fontSize: '0.95rem',
-              lineHeight: '1.6',
-              margin: 0,
-            }}>
-              <strong>Próximo paso:</strong> Usa este código en la página de checkout.
-              O si prefieres, únete al Club de la Memoria para recibir sorpresas cada mes
-              y 15% de descuento en cada entrega.
-            </p>
+            <Link to="/suscripcion" className="btn btn--lg">
+              Unirme al Club
+              <IconArrowRight className="btn-icon" />
+            </Link>
           </div>
         </div>
       </section>

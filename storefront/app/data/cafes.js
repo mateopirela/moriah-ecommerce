@@ -262,6 +262,34 @@ export const CAFES = [
     description:
       'Castillo lavado de Pitalito, Huila, cultivado a 1.580 metros. Cuerpo medio y una acidez cítrica y brillante. Café de especialidad, 100% de origen colombiano, en bolsa de 250 g.',
   },
+  {
+    // Café "De la casa": el de todos los días. Parte del perfil del Caturra
+    // (el más vendido) de Pitalito, Huila. Ajusta lote, altura y notas si cambian.
+    handle: 'de-la-casa',
+    title: 'De la casa',
+    tier: 'core',
+    tierLabel: 'El de siempre',
+    origin: 'Pitalito, Huila, Colombia',
+    region: 'Huila, Colombia',
+    variety: 'Caturra',
+    altitude: '1.580 msnm',
+    altitudeM: 1580,
+    body: 'Medio',
+    acidity: 'Cítrica y jugosa',
+    roast: 'Tueste medio',
+    flavor: 'Mandarina, panela y chocolate',
+    perfil: {tueste: 3, cuerpo: 3, acidez: 4},
+    notes: 'Cuerpo medio · Acidez cítrica y jugosa',
+    tags: ['Café de especialidad', '100% colombiano'],
+    price: 43000,
+    currency: 'COP',
+    tono: '#dfe6c0',
+    // Foto de la bolsa sobre granos (no es recorte).
+    image: '/images/cafe-casa-blend.webp',
+    quizTags: ['equilibrado', 'medio', 'ritual', 'solo', 'leche', 'filtro', 'inmersion'],
+    description:
+      'El café de todos los días de MORIAH: Caturra de Pitalito, Huila, cultivado a 1.580 metros. Cuerpo medio, acidez cítrica y jugosa, con notas de mandarina, panela y chocolate. Café de especialidad, 100% de origen colombiano, en bolsa de 250 g.',
+  },
 ];
 
 // Bundle de lanzamiento — sube el ticket promedio (estilo "Kit tres orígenes -15%").
