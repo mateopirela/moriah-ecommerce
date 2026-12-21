@@ -3,13 +3,8 @@
  * base de datos) para poder probarlo; el cliente del API vive en `siigo.server.js`.
  */
 import {BUNDLE, getCafe} from '~/data/cafes';
-import {
-  SIIGO,
-  SIIGO_CAPITALS,
-  SIIGO_CITY_CODES,
-  SIIGO_PRODUCTS,
-  SIIGO_STATE_CODES,
-} from '~/data/siigo';
+import {DANE_MUNICIPIOS} from '~/data/dane';
+import {SIIGO, SIIGO_PRODUCTS, SIIGO_STATE_CODES} from '~/data/siigo';
 
 /** Error de datos del pedido o de configuración: el mensaje es para el panel. */
 export class SiigoOrderError extends Error {}
@@ -63,17 +58,23 @@ export function splitName(fullName) {
 
 /**
  * Ciudad de Siigo (códigos DANE) para un destino, o null si no se reconoce el municipio.
+ * El cliente escribe la ciudad a mano: se acepta el nombre oficial o el de uso ("Cali"
+ * por "Santiago de Cali", "Cartagena" por "Cartagena de Indias") si no hay ambigüedad.
  * @param {{city?: string, region?: string}} place
  */
 export function siigoCity({city, region} = {}) {
+  const name = normalize(city).replace(/,.*$/, '').replace(/ d\.?c\.?$/, '').replace(/\s+/g, ' ').trim();
+  if (!name) return null;
+  // Bogotá es su propio departamento, aunque el cliente elija Cundinamarca.
+  if (name === 'bogota') return {country_code: 'Co', state_code: '11', city_code: '11001'};
   const stateCode = SIIGO_STATE_CODES[region];
-  if (!stateCode) return null;
-  const name = normalize(city).replace(/,.*$/, '').replace(/ d\.?c\.?$/, '').trim();
-  const cityCode =
-    SIIGO_CITY_CODES[stateCode]?.[name] ??
-    (SIIGO_CAPITALS[stateCode] === name || (stateCode === '13' && name === 'cartagena de indias')
-      ? `${stateCode}001`
-      : null);
+  const municipios = DANE_MUNICIPIOS[stateCode];
+  if (!municipios) return null;
+  let cityCode = municipios[name];
+  if (!cityCode) {
+    const close = Object.keys(municipios).filter((m) => m.endsWith(` ${name}`) || m.startsWith(`${name} `));
+    if (close.length === 1) cityCode = municipios[close[0]];
+  }
   return cityCode ? {country_code: 'Co', state_code: stateCode, city_code: cityCode} : null;
 }
 
@@ -197,6 +198,49 @@ function invoiceItem({code, tax, description, quantity, totalCents}) {
   };
 }
 
+/**
+ * Líneas de factura para un total. Hay totales que ninguna base + IVA redondeado alcanza
+ * (16 bolsas de 43.000 al 5 %, por ejemplo: da 688.000,01 o 687.999,99). En ese caso la
+ * línea se parte en dos cantidades que sí dan exacto, para que la factura sume lo cobrado.
+ */
+function invoiceItems(line) {
+  const whole = invoiceItem(line);
+  if (whole.totalCents === line.totalCents) return [whole];
+  for (let k = 1; k < line.quantity; k += 1) {
+    const firstCents = Math.round((line.totalCents * (line.quantity - k)) / line.quantity);
+    const parts = [
+      invoiceItem({...line, quantity: line.quantity - k, totalCents: firstCents}),
+      invoiceItem({...line, quantity: k, totalCents: line.totalCents - firstCents}),
+    ];
+    if (parts[0].totalCents + parts[1].totalCents === line.totalCents) return parts;
+  }
+  return [whole];
+}
+
+/**
+ * Lo cobrado por los productos puede no ser la suma de las líneas: un código de descuento
+ * se guarda en el total y no en cada línea, y una suscripción cobra al precio vigente. La
+ * diferencia se reparte en proporción entre las líneas y la última absorbe el redondeo.
+ * @param {Array<{totalCents: number}>} lines
+ * @param {number} targetCents
+ */
+export function prorateLines(lines, targetCents) {
+  const sum = lines.reduce((acc, l) => acc + l.totalCents, 0);
+  if (sum === targetCents) return lines;
+  // Más de la mitad de diferencia no es un descuento: es un pedido mal armado.
+  if (sum <= 0 || targetCents <= 0 || Math.abs(targetCents - sum) > sum / 2) {
+    throw new SiigoOrderError(
+      `Los productos suman ${sum / 100} y el pedido cobró ${targetCents / 100} por ellos.`,
+    );
+  }
+  let left = targetCents;
+  return lines.map((l, i) => {
+    const totalCents = i === lines.length - 1 ? left : Math.round((l.totalCents * targetCents) / sum);
+    left -= totalCents;
+    return {...l, totalCents};
+  });
+}
+
 /** Fecha de hoy en Colombia, como la pide Siigo (yyyy-MM-dd). */
 export function bogotaDate(now = new Date()) {
   return new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Bogota'}).format(now);
@@ -219,14 +263,16 @@ export function siigoInvoicePayload(order, id, {now, config = SIIGO, products = 
     throw new SiigoOrderError(`Todavía no se factura por Siigo: ${unmapped.join(', ')}.`);
   }
 
-  const built = lines.map((l) =>
-    invoiceItem({
+  const productLines = prorateLines(
+    lines.map((l) => ({
       ...products[l.handle],
       description: lineDescription(l.title, l.line),
       quantity: l.quantity,
       totalCents: Math.round(l.unitPrice * l.quantity * 100),
-    }),
+    })),
+    order.amountCents - order.shippingCents,
   );
+  const built = productLines.flatMap(invoiceItems);
   if (order.shippingCents > 0) {
     if (!config.shipping) {
       throw new SiigoOrderError('El pedido cobra envío y falta definir con qué producto de Siigo se factura.');
@@ -237,7 +283,8 @@ export function siigoInvoicePayload(order, id, {now, config = SIIGO, products = 
   }
 
   const totalCents = built.reduce((acc, b) => acc + b.totalCents, 0);
-  // Un peso de tolerancia por redondeos del IVA; más que eso es un pedido mal armado.
+  // Lo normal es que dé exacto. Queda un peso de tolerancia para el caso raro de una
+  // línea de una sola unidad cuyo total ninguna base + IVA alcanza (difiere en 1 centavo).
   if (Math.abs(totalCents - order.amountCents) >= 100) {
     throw new SiigoOrderError(
       `La factura daría ${totalCents / 100} y el pedido se cobró por ${order.amountCents / 100}.`,

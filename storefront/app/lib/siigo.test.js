@@ -4,6 +4,7 @@ import {
   SiigoOrderError,
   expandOrderLines,
   nitCheckDigit,
+  prorateLines,
   orderIdentification,
   parseIdentification,
   siigoCity,
@@ -89,9 +90,20 @@ describe('cliente', () => {
     expect(siigoCity({city: 'Medellín', region: 'Antioquia'})?.city_code).toBe('05001');
     expect(siigoCity({city: 'Soledad', region: 'Atlántico'})?.city_code).toBe('08758');
     expect(siigoCity({city: 'Cartagena de Indias', region: 'Bolívar'})?.city_code).toBe('13001');
-    expect(siigoCity({city: 'Sabanalarga', region: 'Atlántico'})).toBeNull();
-    // Cundinamarca no tiene capital propia: Bogotá va por su departamento.
-    expect(siigoCity({city: 'Bogotá', region: 'Cundinamarca'})).toBeNull();
+    expect(siigoCity({city: 'Sabanalarga', region: 'Atlántico'})?.city_code).toBe('08638');
+    // Bogotá es su propio departamento aunque el cliente elija Cundinamarca.
+    expect(siigoCity({city: 'Bogotá', region: 'Cundinamarca'})).toEqual({country_code: 'Co', state_code: '11', city_code: '11001'});
+  });
+
+  it('acepta el nombre de uso de una ciudad cuando no hay duda', () => {
+    expect(siigoCity({city: 'Cali', region: 'Valle del Cauca'})?.city_code).toBe('76001');
+    expect(siigoCity({city: 'Cúcuta', region: 'Norte de Santander'})?.city_code).toBe('54001');
+    expect(siigoCity({city: 'Cartagena', region: 'Bolívar'})?.city_code).toBe('13001');
+    expect(siigoCity({city: 'Buga', region: 'Valle del Cauca'})?.city_code).toBe('76111');
+    // "Santa" en Magdalena puede ser Santa Marta, Santa Ana...: no se adivina.
+    expect(siigoCity({city: 'Santa', region: 'Magdalena'})).toBeNull();
+    expect(siigoCity({city: 'Vereda El Encanto', region: 'Huila'})).toBeNull();
+    expect(siigoCity({city: '', region: 'Huila'})).toBeNull();
   });
 
   it('arma una persona con su contacto', () => {
@@ -114,7 +126,7 @@ describe('cliente', () => {
 
   it('arma una empresa a nombre del negocio; la ciudad sin código va en la dirección', () => {
     const o = order([line('caturra', 'Caturra', 43000)]);
-    o.shipping = {...o.shipping, cedula: undefined, taxId: '900.236.520-7', businessName: 'Café Luna SAS', name: 'Café Luna SAS (Ana Pérez)', city: 'Sabanalarga'};
+    o.shipping = {...o.shipping, cedula: undefined, taxId: '900.236.520-7', businessName: 'Café Luna SAS', name: 'Café Luna SAS (Ana Pérez)', city: 'Vereda El Encanto'};
     const payload = siigoCustomerPayload(o, {email: 'ana@example.com', name: 'Ana Pérez'});
     expect(payload).toMatchObject({
       person_type: 'Company',
@@ -124,7 +136,7 @@ describe('cliente', () => {
       name: ['Café Luna SAS'],
       contacts: [{first_name: 'Ana', last_name: 'Pérez'}],
     });
-    expect(payload.address).toEqual({address: 'Calle 10 # 20-30, Apto 301, Sabanalarga, Atlántico'});
+    expect(payload.address).toEqual({address: 'Calle 10 # 20-30, Apto 301, Vereda El Encanto, Atlántico'});
   });
 });
 
@@ -216,10 +228,60 @@ describe('factura', () => {
     expect(() => siigoInvoicePayload(order([line('caturra', 'Caturra', 43000)], 600000), id, {config: {...config, shipping: null}})).toThrow(/envío/);
   });
 
-  it('no factura si las líneas no suman lo cobrado', () => {
+  it('con código de descuento factura lo que se cobró, repartido entre las líneas', () => {
+    // MIPRIMERTINTO10: 10 % sobre los productos, el envío se cobra completo.
+    const o = order([line('caturra', 'Caturra', 43000), line('geisha', 'Geisha', 60000, 2)], 1500000);
+    o.amountCents -= 1630000;
+    const payload = siigoInvoicePayload(o, {identification: '1'}, {config});
+    expect(payload.payments[0].value).toBe(o.amountCents / 100);
+    const cafes = payload.items.filter((i) => i.code !== 'ENVIO');
+    expect(cafes.reduce((acc, i) => acc + Math.round(siigoTotal(i, 5) * 100), 0)).toBe(14670000);
+    expect(siigoTotal(payload.items.at(-1), 19)).toBe(15000);
+  });
+
+  it('reparte la diferencia en proporción y la última línea absorbe el redondeo', () => {
+    const lines = prorateLines([{totalCents: 4300000}, {totalCents: 4500000}, {totalCents: 5000000}], 12420000);
+    expect(lines.map((l) => l.totalCents)).toEqual([3870000, 4050000, 4500000]);
+    const odd = prorateLines([{totalCents: 100}, {totalCents: 100}, {totalCents: 100}], 200);
+    expect(odd.reduce((acc, l) => acc + l.totalCents, 0)).toBe(200);
+    expect(prorateLines([{totalCents: 4300000}], 4300000)).toEqual([{totalCents: 4300000}]);
+  });
+
+  it('una suscripción que cobra al precio vigente se factura por lo cobrado', () => {
+    const o = order([line('caturra', 'Caturra · Club Moriah', 36500, 2)]);
+    o.amountCents = 7480000;
+    const payload = siigoInvoicePayload(o, {identification: '1'}, {config});
+    expect(payload.payments[0].value).toBe(74800);
+  });
+
+  it('parte en dos una línea cuyo total no se alcanza con base + IVA', () => {
+    // 16 × 43.000 = 688.000: en una sola línea Siigo daría 688.000,01 o 687.999,99.
+    const o = order([line('caturra', 'Caturra', 43000, 16)]);
+    const payload = siigoInvoicePayload(o, {identification: '1'}, {config});
+    expect(payload.items.map((i) => i.quantity)).toEqual([15, 1]);
+    expect(payload.items.every((i) => i.code === '1399995')).toBe(true);
+    expect(payload.items.reduce((acc, i) => acc + Math.round(siigoTotal(i, 5) * 100), 0)).toBe(68800000);
+    expect(payload.payments[0].value).toBe(688000);
+  });
+
+  it('los combos de negocio de una sola variedad dan exacto', () => {
+    for (const quantity of [6, 12, 16, 24, 36, 48]) {
+      for (const unitPrice of [36600, 38700, 40500, 43000, 45000, 48000, 50000, 60000]) {
+        const o = order([line('caturra', 'Caturra', unitPrice, quantity)]);
+        const payload = siigoInvoicePayload(o, {identification: '1'}, {config});
+        const total = payload.items.reduce((acc, i) => acc + Math.round(siigoTotal(i, 5) * 100), 0);
+        expect(total, `${quantity} × ${unitPrice}`).toBe(o.amountCents);
+        expect(payload.payments[0].value).toBe(o.amountCents / 100);
+      }
+    }
+  });
+
+  it('no factura si lo cobrado no se parece a la suma de las líneas', () => {
     const o = order([line('caturra', 'Caturra', 43000)]);
-    o.amountCents += 500000;
-    expect(() => siigoInvoicePayload(o, {identification: '1'}, {config})).toThrow(/se cobró por/);
+    o.amountCents = 43000 * 100 * 2;
+    expect(() => siigoInvoicePayload(o, {identification: '1'}, {config})).toThrow(/Los productos suman/);
+    o.amountCents = 100000;
+    expect(() => siigoInvoicePayload(o, {identification: '1'}, {config})).toThrow(/Los productos suman/);
   });
 
   it('todos los cafés configurados existen en el catálogo', async () => {
@@ -230,5 +292,26 @@ describe('factura', () => {
   it('la llave de idempotencia es alfanumérica y corta', () => {
     expect(siigoIdempotencyKey('MOR-MB5X2K1A-A1B2C3')).toBe('MORMB5X2K1AA1B2C3');
     expect(siigoIdempotencyKey('X'.repeat(40))).toHaveLength(30);
+  });
+});
+
+describe('datos de facturación', () => {
+  it('la cédula, el NIT y la razón social no salen en lo que se muestra del envío', async () => {
+    const {publicShipping} = await import('./checkout-form');
+    const shown = publicShipping({
+      name: 'Café Luna SAS (Ana Pérez)',
+      cedula: '1045678901',
+      taxId: '900.236.520-7',
+      businessName: 'Café Luna SAS',
+      dataConsentAt: '2026-12-21T00:00:00Z',
+      phone: '3001234567',
+      address: 'Calle 10 # 20-30',
+      address2: null,
+      city: 'Barranquilla',
+      region: 'Atlántico',
+      country: 'CO',
+    });
+    expect(Object.keys(shown).sort()).toEqual(['address', 'address2', 'city', 'country', 'name', 'phone', 'region']);
+    expect(publicShipping(undefined).name).toBeUndefined();
   });
 });

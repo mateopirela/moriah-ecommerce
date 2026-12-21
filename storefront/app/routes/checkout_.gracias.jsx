@@ -4,6 +4,7 @@ import {IconArrowRight, IconCheck} from '~/components/Icons';
 import {getDb} from '~/db/client.server';
 import {clearCartCookie} from '~/lib/cart.server';
 import {formatCop} from '~/lib/catalog';
+import {publicShipping} from '~/lib/checkout-form';
 import {findOrderByReference, syncOrderWithTransaction} from '~/lib/orders.server';
 import {analytics} from '~/lib/analytics';
 
@@ -39,7 +40,7 @@ export async function loader({request}) {
         amountCents: order.amountCents,
         shippingCents: order.shippingCents,
         items: order.items,
-        shipping: order.shipping,
+        shipping: publicShipping(order.shipping),
         paymentMethod: order.wompiPaymentMethod,
       },
     },
