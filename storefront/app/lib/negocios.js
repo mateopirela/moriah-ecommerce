@@ -1,10 +1,16 @@
-import {BUSINESS_TYPES, COMBOS} from '~/data/negocios';
+import {BUSINESS_TYPES, COMBOS, REMOTE_REGIONS, REMOTE_SHIPPING_MULT} from '~/data/negocios';
 import {CAFES} from '~/data/cafes';
-import {GRINDS, SIZES, round100, shippingFor, shippingKnown} from '~/lib/catalog';
+import {GRINDS, SIZES, SHIPPING_FEE, normalizeText, round100, shippingFor, shippingKnown} from '~/lib/catalog';
 
 /** @param {string} id */
 export function getCombo(id) {
   return COMBOS.find((c) => c.id === id) ?? null;
+}
+
+/** ¿El destino está en un departamento de difícil acceso? */
+export function isRemote(place) {
+  const region = normalizeText(typeof place === 'string' ? '' : place?.region);
+  return Boolean(region) && REMOTE_REGIONS.some((r) => normalizeText(r) === region);
 }
 
 /** Precio por bolsa dentro de un combo. */
@@ -14,7 +20,8 @@ export function wholesalePrice(cafe, combo) {
 
 /**
  * Valoriza un combo. Se usa en la página (resumen en vivo) y en el servidor (cobro).
- * El envío se cobra siempre según la ciudad: el envío gratis de la tienda no aplica aquí.
+ * El envío gratis de la tienda no aplica aquí: se cobra según la ciudad, salvo en los combos
+ * con `freeShipping`. A las zonas remotas se les cobra más y nunca es gratis.
  * @param {{comboId: string, quantities: Record<string, number>, grind?: string,
  *   place?: {city?: string, region?: string}}} input
  */
@@ -42,7 +49,12 @@ export function priceCombo({comboId, quantities, grind, place}) {
   const subtotal = lines.reduce((acc, l) => acc + l.totalPrice, 0);
   const savings = lines.reduce((acc, l) => acc + l.fullPrice - l.totalPrice, 0);
   const shippingPending = !shippingKnown(place);
-  const shipping = shippingPending ? 0 : shippingFor(0, place);
+  const remote = isRemote(place);
+  let shipping = 0;
+  if (!shippingPending) {
+    if (remote) shipping = SHIPPING_FEE * REMOTE_SHIPPING_MULT;
+    else shipping = combo.freeShipping ? 0 : shippingFor(0, place);
+  }
   return {
     combo,
     // `fullPrice` solo sirve para calcular el ahorro: no se guarda en el pedido.
@@ -57,6 +69,8 @@ export function priceCombo({comboId, quantities, grind, place}) {
     savings,
     shipping,
     shippingPending,
+    shippingFree: !shippingPending && shipping === 0,
+    remote,
     total: subtotal + shipping,
   };
 }

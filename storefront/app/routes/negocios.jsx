@@ -175,6 +175,7 @@ export default function Negocios() {
                 <strong>{c.bags} bolsas</strong>
                 <span>250 g cada una</span>
                 <em>{Math.round(c.discount * 100)} % de descuento</em>
+                {c.freeShipping ? <em>Envío gratis</em> : null}
               </label>
             ))}
           </div>
@@ -277,7 +278,15 @@ export default function Negocios() {
             )}
             <div>
               <dt>Envío</dt>
-              <dd>{priced.shippingPending ? 'Según tu ciudad' : formatCop(priced.shipping)}</dd>
+              <dd>
+                {priced.shippingPending
+                  ? priced.combo.freeShipping
+                    ? 'Gratis (zonas alejadas: tarifa especial)'
+                    : 'Según tu ciudad'
+                  : priced.shippingFree
+                    ? 'Gratis'
+                    : `${formatCop(priced.shipping)}${priced.remote ? ' · zona alejada' : ''}`}
+              </dd>
             </div>
             <div className="neg__total">
               <dt>{priced.shippingPending ? 'Total sin envío' : 'Total'}</dt>

@@ -21,6 +21,29 @@ describe('combos para negocios', () => {
     expect(priced.shippingPending).toBe(true);
   });
 
+  it('el combo de 24 no cobra envío, salvo en zonas alejadas', () => {
+    const bogota = {city: 'Bogotá', region: 'Bogotá D.C.'};
+    const libre = priceCombo({comboId: 'combo-24', quantities: {tabi: 24}, place: bogota});
+    expect(libre.shipping).toBe(0);
+    expect(libre.shippingFree).toBe(true);
+    expect(libre.total).toBe(libre.subtotal);
+
+    const isla = priceCombo({
+      comboId: 'combo-24',
+      quantities: {tabi: 24},
+      place: {city: 'San Andrés', region: 'San Andrés y Providencia'},
+    });
+    expect(isla.remote).toBe(true);
+    expect(isla.shipping).toBe(30000);
+
+    const leticia = priceCombo({
+      comboId: 'combo-12',
+      quantities: {tabi: 12},
+      place: {city: 'Leticia', region: 'Amazonas'},
+    });
+    expect(leticia.shipping).toBe(30000);
+  });
+
   const form = (extra) => {
     const data = new FormData();
     const base = {
