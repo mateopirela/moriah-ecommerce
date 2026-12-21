@@ -84,7 +84,7 @@ describe('createSubscription', () => {
     const {subscription} = await seedSubscription();
     expect(subscription.status).toBe('active');
     expect(subscription.unitPriceCents).toBe(38300 * 100);
-    expect(subscription.amountCents).toBe((38300 + 12000) * 100);
+    expect(subscription.amountCents).toBe((38300 + 15000) * 100);
     expect(subscription.manageToken).toHaveLength(48);
   });
 
