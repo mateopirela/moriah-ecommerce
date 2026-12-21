@@ -1,4 +1,4 @@
-import {and, eq, isNull} from 'drizzle-orm';
+import {and, eq, isNotNull, isNull} from 'drizzle-orm';
 import {customers, orders} from '~/db/schema';
 import {getProduct, toCents} from '~/lib/catalog';
 import {notifyOrderPaid} from '~/lib/klaviyo.server';
@@ -8,6 +8,7 @@ import {
   emailOrderShipped,
   notifyMerchantOrderPaid,
 } from '~/lib/notify.server';
+import {whatsappOrderShipped} from '~/lib/whatsapp.server';
 import {
   getTransaction,
   isFinalStatus,
@@ -176,29 +177,122 @@ export async function applyTransactionToOrder(db, order, tx) {
   return {order: updated, changed: previousStatus !== status, previousStatus};
 }
 
+/** Canales del aviso de "va en camino", en el orden en que los muestra el panel. */
+export const NOTICE_CHANNELS = ['email', 'whatsapp'];
+
+const NOTICE_SENDERS = {email: emailOrderShipped, whatsapp: whatsappOrderShipped};
+
 /**
- * Marca un pedido pagado como despachado y le avisa al cliente, una sola vez aunque
- * el formulario del panel se envíe dos veces.
+ * Manda el aviso por cada canal pedido y devuelve qué pasó con cada uno. Un canal que
+ * falla no detiene al otro.
+ * @param {any} order
+ * @param {any} customer
+ * @param {string[]} channels
+ */
+async function sendShippedNotice(order, customer, channels) {
+  const at = new Date().toISOString();
+  const results = await Promise.all(
+    channels.map(async (channel) => {
+      try {
+        const result = await NOTICE_SENDERS[channel](order, customer);
+        return [channel, result.sent ? {status: 'sent', at} : {status: 'skipped', reason: result.reason, at}];
+      } catch (err) {
+        console.error(`shipped notice (${channel}) failed`, err);
+        return [channel, {status: 'failed', error: String(err?.message ?? err).slice(0, 200), at}];
+      }
+    }),
+  );
+  return Object.fromEntries(results);
+}
+
+/**
+ * Envía el aviso y guarda el resultado en el pedido. Devuelve `notice`, lo que queda
+ * registrado, y `outcome`, lo que pasó en este intento con cada canal.
+ * @param {any} db
+ * @param {any} order pedido con `shippedNoticeAt` ya actualizado
+ * @param {string[]} channels
+ */
+async function notifyShipped(db, order, channels) {
+  const customer = await findCustomer(db, order.customerId);
+  const attempt = await sendShippedNotice(order, customer, channels);
+  const previous = order.shippedNotice ?? {};
+  const notice = {...previous};
+  for (const [channel, entry] of Object.entries(attempt)) {
+    // Un reenvío que no sale no borra que el cliente ya recibió el aviso por ese canal.
+    if (entry.status === 'sent' || previous[channel]?.status !== 'sent') notice[channel] = entry;
+  }
+  const [saved] = await db
+    .update(orders)
+    .set({shippedNotice: notice})
+    .where(eq(orders.id, order.id))
+    .returning();
+  return {
+    order: saved ?? {...order, shippedNotice: notice},
+    customer,
+    notice,
+    outcome: {...notice, ...attempt},
+    emailSent: attempt.email?.status === 'sent',
+  };
+}
+
+/**
+ * Marca un pedido pagado como despachado y le avisa al cliente por correo y WhatsApp,
+ * una sola vez aunque el formulario del panel se envíe dos veces.
  * @param {any} db
  * @param {string} id
  * @param {string} [tracking]
- * @returns {Promise<{order: any|null, emailSent: boolean}>}
+ * @returns {Promise<{order: any|null, customer?: any, notice: any, outcome?: any, emailSent: boolean}>}
  */
 export async function shipOrder(db, id, tracking) {
   const now = new Date();
   const [updated] = await db
     .update(orders)
-    .set({fulfilledAt: now, tracking: tracking || null, updatedAt: now})
+    .set({
+      fulfilledAt: now,
+      tracking: tracking || null,
+      shippedNoticeAt: now,
+      shippedNotice: null,
+      updatedAt: now,
+    })
     .where(and(eq(orders.id, id), eq(orders.status, 'approved'), isNull(orders.fulfilledAt)))
     .returning();
-  if (!updated) return {order: null, emailSent: false};
+  if (!updated) return {order: null, notice: null, emailSent: false};
+  return notifyShipped(db, updated, NOTICE_CHANNELS);
+}
 
-  const customer = await findCustomer(db, updated.customerId);
-  const result = await emailOrderShipped(updated, customer).catch((err) => {
-    console.error('emailOrderShipped failed', err);
-    return {sent: false};
-  });
-  return {order: updated, emailSent: result.sent};
+/**
+ * Repite el aviso de un pedido ya despachado. `lastNoticeAt` es la fecha del último aviso
+ * que mostraba el panel: si otro envío ya la cambió (doble clic, dos pestañas), este no
+ * sale. Con `only: 'pending'` solo se intentan los canales que no llegaron a enviarse.
+ * @param {any} db
+ * @param {string} id
+ * @param {{lastNoticeAt?: string|null, only?: 'all'|'pending'}} [options]
+ * @returns {Promise<{order: any|null, customer?: any, notice: any, outcome?: any, emailSent: boolean}>}
+ */
+export async function resendShippedNotice(db, id, {lastNoticeAt, only = 'all'} = {}) {
+  const nothing = {order: null, notice: null, emailSent: false};
+  const last = lastNoticeAt ? new Date(lastNoticeAt) : null;
+  if (last && Number.isNaN(last.getTime())) return nothing;
+
+  const now = new Date();
+  const [claimed] = await db
+    .update(orders)
+    .set({shippedNoticeAt: now, updatedAt: now})
+    .where(
+      and(
+        eq(orders.id, id),
+        eq(orders.status, 'approved'),
+        isNotNull(orders.fulfilledAt),
+        last ? eq(orders.shippedNoticeAt, last) : isNull(orders.shippedNoticeAt),
+      ),
+    )
+    .returning();
+  if (!claimed) return nothing;
+
+  const previous = claimed.shippedNotice ?? {};
+  const channels =
+    only === 'pending' ? NOTICE_CHANNELS.filter((c) => previous[c]?.status !== 'sent') : NOTICE_CHANNELS;
+  return notifyShipped(db, claimed, channels);
 }
 
 /**
