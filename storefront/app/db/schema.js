@@ -49,6 +49,12 @@ export const orders = pgTable('orders', {
    * {email|whatsapp: {status: 'sent'|'failed'|'skipped', reason?: string, at: ISO}}
    */
   shippedNotice: jsonb('shipped_notice'),
+  /** Factura de Siigo del pedido: id, número (p. ej. FV-2-18) y enlace público. */
+  siigoInvoiceId: text('siigo_invoice_id'),
+  siigoInvoiceName: text('siigo_invoice_name'),
+  siigoInvoiceUrl: text('siigo_invoice_url'),
+  /** Por qué no se pudo crear la factura la última vez (se muestra en /admin/pedidos). */
+  siigoError: text('siigo_error'),
   createdAt: timestamp('created_at', {withTimezone: true})
     .notNull()
     .defaultNow(),

@@ -61,6 +61,9 @@ export async function action({request}) {
   const shipping = {
     ...toShippingRecord(form),
     name: `${order.business.name} (${form.name})`,
+    // Para la factura de Siigo: a nombre del negocio y con su NIT.
+    businessName: order.business.name,
+    taxId: order.business.taxId,
     dataConsentAt: new Date().toISOString(),
   };
   const saved = await createOrder(db, {
