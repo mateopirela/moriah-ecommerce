@@ -15,8 +15,7 @@ export function Testimonials({
   title = 'Un café que se comparte',
   eyebrow = 'Voces de nuestra comunidad',
 }) {
-  // Los testimonios actuales son de ejemplo: no se muestran hasta que sean reseñas
-  // reales (poner `VERIFIED = true` en data/testimonials.js cuando lo sean).
+  // Si vuelven a ser textos de muestra, poner `VERIFIED = false` en data/testimonials.js.
   if (!VERIFIED || !TESTIMONIALS.length) return null;
 
   return (
@@ -33,6 +32,7 @@ export function Testimonials({
               <blockquote>{t.quote}</blockquote>
               <figcaption>
                 {t.name} · <span>{t.city}</span>
+                {t.purchase ? <small className="tx-testimonio__compra">{t.purchase}</small> : null}
               </figcaption>
             </figure>
           ))}

@@ -2098,6 +2098,13 @@ main:not(:has(.tx-banner)) { padding-top: var(--header-total); }
   color: var(--tx-ink-soft);
 }
 .tx-testimonio figcaption span { color: var(--tx-muted); font-weight: 500; }
+.tx-testimonio__compra {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--tx-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
 @media (max-width: 760px) {
   .tx-testimonios__grid { grid-template-columns: 1fr; max-width: 30rem; margin-inline: auto; }
 }

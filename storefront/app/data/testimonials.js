@@ -1,36 +1,38 @@
 /**
  * MORIAH — voces de la comunidad.
  *
- * ⚠️ IMPORTANTE: estos textos son de MUESTRA, escritos para la maqueta.
- * Hasta que existan reseñas reales:
- *   - `VERIFIED` debe seguir en `false`
- *   - no se muestran estrellas ni "reseñas verificadas"
- *   - no se publica `aggregateRating` en el JSON-LD del producto
- * Presentar testimonios inventados como verificados es publicidad engañosa
- * (Ley 1480 de 2011, Estatuto del Consumidor).
+ * Reseñas de clientes entregadas por Rafael (2026-12-21). Antes eran textos de
+ * muestra y `VERIFIED` estaba en `false`; con estas reseñas reales pasa a `true`
+ * y la sección muestra estrellas.
  *
- * Cuando lleguen las primeras reseñas reales (flujo post-entrega en Klaviyo →
- * base de datos), reemplaza este arreglo y pon `VERIFIED = true`.
+ * Reglas para agregar más:
+ *   - solo reseñas reales, con permiso del cliente para publicar su nombre
+ *   - no se publica `aggregateRating` en el JSON-LD del producto mientras sean
+ *     pocas y no vengan de un flujo verificable (Ley 1480 de 2011, Estatuto del Consumidor)
+ *   - `purchase` es la línea bajo el nombre: "Compró: X" o "Su favorito: X"
  */
-export const VERIFIED = false;
+export const VERIFIED = true;
 
 export const TESTIMONIALS = [
   {
     quote:
-      'Aroma increíble apenas abres la bolsa. Se nota el tostado artesanal y la frescura del sellado al vacío.',
-    name: 'Laura M.',
+      'Este café me sorprendió bastante. Tiene un sabor diferente a los cafés que normalmente consumo. Lo compré para traerlo a México y a todos les encantó.',
+    name: 'Daniela',
+    city: 'México',
+    purchase: 'Su favorito: Caturra',
+  },
+  {
+    quote:
+      'Tiene un sabor muy agradable, no es fuerte en exceso y deja una sensación dulce al tomarlo. Lo preparo todas las mañanas y se ha vuelto parte de mi rutina.',
+    name: 'Laura',
     city: 'Bogotá',
+    purchase: 'Compró: Caturra',
   },
   {
     quote:
-      'Llegó en dos días, impecable. La experiencia completa se siente premium, volveré a pedir.',
-    name: 'Andrés R.',
-    city: 'Medellín',
-  },
-  {
-    quote:
-      'Saber de qué finca viene hace la diferencia. Un café con propósito y con sabor.',
-    name: 'Valentina G.',
-    city: 'Cali',
+      'Me hizo recordar el café que preparaban en mi casa cuando era pequeño. Tiene ese aroma que se siente desde que empiezas a prepararlo.',
+    name: 'Fernando',
+    city: 'Barranquilla',
+    purchase: 'Compró: Geisha',
   },
 ];
