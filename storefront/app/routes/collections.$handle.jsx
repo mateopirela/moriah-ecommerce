@@ -229,7 +229,7 @@ function ProductCard({product, index, club}) {
 function TambienTeInteresa() {
   const items = [
     {label: 'Toda la tienda', sub: 'Cafés, kits y merch', to: '/collections/all', img: '/images/cafe-cafes.webp'},
-    {label: 'Kit Tres Variedades', sub: 'Los tres cafés −15%', to: '/products/kit-tres-origenes', img: '/images/kit-tres-origenes.webp'},
+    {label: 'Kit Tres Variedades', sub: 'Los tres cafés −$15.000', to: '/products/kit-tres-origenes', img: '/images/kit-tres-origenes.webp'},
     {label: 'Club de la Memoria', sub: 'Suscripción −15%', to: '/collections/club-de-la-memoria', img: '/images/lineup-bolsas.webp'},
   ];
   return (

@@ -33,7 +33,7 @@ export function loader({request}) {
   return {cafes: CAFES, origin: siteUrl(request)};
 }
 
-/** Pon `true` cuando el merch (caja, gorra, suéter) esté listo para vender. */
+/** Pon `true` cuando el merch (caja, gorra, camisa) esté listo para vender. */
 const SHOW_INFALTABLES = false;
 
 export default function Homepage() {
@@ -378,13 +378,13 @@ function LineasSection() {
           ))}
         </div>
 
-        <h3 className="tx-lineas-grupo__t">Ahorra 15 %</h3>
+        <h3 className="tx-lineas-grupo__t">Ahorra en tus cafés</h3>
         <div className="tx-ofertas" data-reveal>
           <OfertaCard
             img="/images/kit-tres-origenes-cut.webp"
             imgAlt="Kit con las bolsas de Pacamara, Bourbon Rosado y Tabi"
             eyebrow="Kit tres variedades"
-            chip="−15 %"
+            chip={`−${formatCop(KIT_SUMA - KIT_PRECIO)}`}
             title="Pacamara, Bourbon Rosado y Tabi"
             texto="Pruébalos lado a lado o regálalos."
             precio={formatCop(KIT_PRECIO)}

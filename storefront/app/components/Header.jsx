@@ -17,7 +17,7 @@ const TX_NAV = [
       {title: 'Todos los cafés', url: '/collections/cafes', img: '/images/nav-todos-cafes.webp'},
       {title: 'Línea de Origen', url: '/collections/linea-origen', img: '/images/cafe-castillo-lavado.webp'},
       {title: 'Microlotes', url: '/collections/micro-lotes', img: '/images/cafe-pacamara.webp'},
-      {title: 'Kit −15 %', url: '/products/kit-tres-origenes', img: '/images/nav-kit.webp'},
+      {title: 'Kit −$15.000', url: '/products/kit-tres-origenes', img: '/images/nav-kit.webp'},
     ],
   },
   {title: 'Encuentra tu café', url: '/quiz'},

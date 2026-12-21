@@ -292,22 +292,23 @@ export const CAFES = [
   },
 ];
 
-// Bundle de lanzamiento — sube el ticket promedio (estilo "Kit tres orígenes -15%").
+// Bundle de lanzamiento — sube el ticket promedio. El descuento es un monto fijo sobre la
+// suma de los tres cafés, así el precio del kit sigue a los precios de cada café.
 export const BUNDLE = {
   handle: 'kit-tres-origenes',
   title: 'Kit Tres Variedades',
-  badge: '15% DCTO',
-  discount: 0.15,
+  badge: '$15.000 DCTO',
+  discountAmount: 15000,
   includes: ['bourbon-rosado', 'pacamara', 'tabi'],
   image: '/images/kit-tres-origenes.webp',
   description:
-    'Los tres cafés de Pitalito, Huila, en un solo kit: Bourbon Rosado, Pacamara y Tabi. Para probarlos lado a lado o para regalar, con 15% de descuento frente a comprarlos por separado.',
+    'Los tres cafés de Pitalito, Huila, en un solo kit: Bourbon Rosado, Pacamara y Tabi. Para probarlos lado a lado o para regalar, con $15.000 de descuento frente a comprarlos por separado.',
 };
 
-/** Precio del kit (suma de los 3 con descuento). */
+/** Precio del kit: la suma de los 3 cafés menos el descuento fijo. */
 export function bundlePrice() {
   const sum = BUNDLE.includes.reduce((acc, h) => acc + (getCafe(h)?.price ?? 0), 0);
-  return Math.round((sum * (1 - BUNDLE.discount)) / 100) * 100;
+  return Math.max(0, sum - BUNDLE.discountAmount);
 }
 
 /** @param {string} handle */

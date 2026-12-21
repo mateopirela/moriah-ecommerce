@@ -2,7 +2,7 @@ import {Link} from 'react-router';
 import {BUNDLE, bundlePrice, formatCop} from '~/data/cafes';
 import {IconArrowRight} from '~/components/Icons';
 
-/** Launch bundle card — raises AOV ("Kit tres orígenes -15%"). */
+/** Launch bundle card — raises AOV ("Kit tres orígenes -$15.000"). */
 export function BundleCard() {
   return (
     <article className="product-card product-card--bundle">
