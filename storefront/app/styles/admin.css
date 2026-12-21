@@ -34,6 +34,7 @@
 .admin__tab {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   color: var(--text-muted);
@@ -138,7 +139,8 @@
   flex-wrap: wrap;
   gap: 0 var(--space-3);
 }
-.admin-order__contact a {
+.admin-order__contact a,
+.admin-notice__channels a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -183,4 +185,91 @@
   border-radius: 6px;
   color: #a3341f;
   font-weight: 600;
+}
+
+.admin__ok {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--success);
+  border-radius: 6px;
+}
+.admin__ok p,
+.admin__warning p {
+  margin: 0 0 var(--space-2);
+  font-weight: 600;
+}
+
+/* Aviso de "va en camino": qué salió por cada canal y cómo repetirlo. */
+.admin-notice {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.admin-notice__title {
+  margin: 0 0 var(--space-2);
+  font-weight: 600;
+}
+.admin-notice__channels {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 400;
+}
+.admin-notice__channels li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+}
+.admin-notice__channels a {
+  text-decoration: underline;
+}
+.admin-notice__channels .is-missing {
+  color: #a3341f;
+}
+.admin-notice__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+.admin-notice__actions form {
+  /* reset.css limita todos los forms a 400px en escritorio. */
+  max-width: none;
+}
+.admin-notice__resend {
+  text-align: right;
+}
+.admin-notice__resend[open] {
+  flex-basis: 100%;
+}
+.admin-notice__resend summary {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.admin-notice__resend p {
+  margin: 0 0 var(--space-3);
+}
+
+@media (max-width: 480px) {
+  .admin-order__tracking {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .admin-order__actions .btn,
+  .admin-notice__actions form,
+  .admin-notice__actions .btn {
+    width: 100%;
+  }
+  .admin-order__hint,
+  .admin-notice__resend {
+    text-align: left;
+  }
 }

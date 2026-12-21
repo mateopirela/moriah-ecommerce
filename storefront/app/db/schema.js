@@ -42,6 +42,13 @@ export const orders = pgTable('orders', {
   fulfilledAt: timestamp('fulfilled_at', {withTimezone: true}),
   /** Transportadora y número de guía, tal como los escribe el admin al despachar. */
   tracking: text('tracking'),
+  /** Último intento de avisarle al cliente que el pedido va en camino. */
+  shippedNoticeAt: timestamp('shipped_notice_at', {withTimezone: true}),
+  /**
+   * Resultado de ese aviso por canal:
+   * {email|whatsapp: {status: 'sent'|'failed'|'skipped', reason?: string, at: ISO}}
+   */
+  shippedNotice: jsonb('shipped_notice'),
   createdAt: timestamp('created_at', {withTimezone: true})
     .notNull()
     .defaultNow(),

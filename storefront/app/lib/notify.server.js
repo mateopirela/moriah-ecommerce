@@ -361,7 +361,8 @@ export async function notifyMerchantOrderPaid(order, customer) {
  * @param {string} idempotencyKey
  */
 async function sendToCustomer(customer, email, idempotencyKey) {
-  if (!customerEmailConfigured() || !customer?.email) return {sent: false, reason: 'not-configured'};
+  if (!customer?.email) return {sent: false, reason: 'no-email'};
+  if (!customerEmailConfigured()) return {sent: false, reason: 'not-configured'};
   return sendEmail({...email, to: [customer.email], replyTo: CONTACT.email, idempotencyKey});
 }
 
@@ -374,8 +375,8 @@ export function emailOrderConfirmation(order, customer) {
 }
 
 /**
- * Lleva la fecha de despacho en la llave: si la tienda deshace el envío para corregir la
- * guía y lo marca otra vez, el cliente debe recibir el correo corregido.
+ * Lleva la fecha del aviso en la llave: si la tienda deshace el envío para corregir la
+ * guía y lo marca otra vez, o reenvía el aviso desde el panel, el correo debe salir de nuevo.
  * @param {any} order
  * @param {{email: string, name: string}|null} customer
  */
@@ -383,7 +384,7 @@ export function emailOrderShipped(order, customer) {
   return sendToCustomer(
     customer,
     orderShippedEmail(order, customer),
-    `order-shipped/${order.reference}/${new Date(order.fulfilledAt).getTime()}`,
+    `order-shipped/${order.reference}/${new Date(order.shippedNoticeAt ?? order.fulfilledAt).getTime()}`,
   );
 }
 
