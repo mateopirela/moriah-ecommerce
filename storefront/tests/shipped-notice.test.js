@@ -6,9 +6,10 @@ process.env.KLAVIYO_PRIVATE_KEY = '';
 process.env.RESEND_API_KEY = 're_test';
 process.env.ORDER_NOTIFY_EMAIL = '';
 process.env.EMAIL_FROM = 'MORIAH Café <pedidos@cafemoriah.com>';
-process.env.WHATSAPP_PROVIDER = '';
+process.env.WHATSAPP_ACCESS_TOKEN = '';
+process.env.WHATSAPP_PHONE_NUMBER_ID = '';
 
-// Sin proveedor contratado el envío real responde 'not-configured'; cada prueba decide
+// Sin credenciales de Meta el envío real responde 'not-configured'; cada prueba decide
 // si el WhatsApp sale, falla o se queda con ese comportamiento.
 vi.mock('~/lib/whatsapp.server', async (importOriginal) => {
   const actual = await importOriginal();
@@ -29,7 +30,15 @@ let order;
 
 /** Lo que recibió Resend, con la llave de idempotencia de cada envío. */
 const sentEmails = () =>
-  fetchMock.mock.calls.map(([, init]) => ({key: init.headers['Idempotency-Key'], ...JSON.parse(init.body)}));
+  fetchMock.mock.calls
+    .filter(([url]) => url === 'https://api.resend.com/emails')
+    .map(([, init]) => ({key: init.headers['Idempotency-Key'], ...JSON.parse(init.body)}));
+
+/** Lo que recibió la API de Meta. */
+const sentWhatsapps = () =>
+  fetchMock.mock.calls
+    .filter(([url]) => url.startsWith('https://graph.facebook.com/'))
+    .map(([, init]) => JSON.parse(init.body));
 
 const whatsappSends = () => {
   whatsappOrderShipped.mockResolvedValue({sent: true});
@@ -131,7 +140,26 @@ describe('aviso de que el pedido va en camino', () => {
     expect(notice.whatsapp.status).toBe('sent');
   });
 
-  it('sin proveedor de WhatsApp el canal queda como no configurado', async () => {
+  it('con las credenciales de Meta, el WhatsApp sale con la plantilla y una sola vez', async () => {
+    process.env.WHATSAPP_ACCESS_TOKEN = 'token-de-prueba';
+    process.env.WHATSAPP_PHONE_NUMBER_ID = '1234567890';
+    try {
+      const {notice} = await shipOrder(db, order.id, 'Servientrega 123');
+      await shipOrder(db, order.id, 'Servientrega 123');
+
+      expect(notice.whatsapp.status).toBe('sent');
+      expect(sentEmails()).toHaveLength(1);
+      const messages = sentWhatsapps();
+      expect(messages).toHaveLength(1);
+      expect(messages[0].to).toBe('573001234567');
+      expect(messages[0].template.name).toBe('pedido_en_camino');
+    } finally {
+      process.env.WHATSAPP_ACCESS_TOKEN = '';
+      process.env.WHATSAPP_PHONE_NUMBER_ID = '';
+    }
+  });
+
+  it('sin credenciales de WhatsApp el canal queda como no configurado', async () => {
     const {notice} = await shipOrder(db, order.id, '');
     expect(notice.email.status).toBe('sent');
     expect(notice.whatsapp).toMatchObject({status: 'skipped', reason: 'not-configured'});
@@ -236,7 +264,7 @@ describe('panel de pedidos', () => {
     const data = await post({intent: 'fulfill', id: order.id, tracking: 'Servientrega 123'});
     expect(data.result.reference).toBe(order.reference);
     expect(data.result.channels.email.status).toBe('sent');
-    // Sin proveedor, el panel ofrece el mismo mensaje para enviarlo a mano.
+    // Sin el envío automático, el panel ofrece el mismo mensaje para enviarlo a mano.
     expect(data.result.link).toContain('https://wa.me/573001234567?text=');
     expect(decodeURIComponent(data.result.link)).toContain('Guía de envío: Servientrega 123');
 
