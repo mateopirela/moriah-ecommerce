@@ -37,6 +37,8 @@ describe('pedido de negocio', () => {
       address: 'Calle 1 # 2-3',
       city: 'Barranquilla',
       region: 'Atlántico',
+      acceptTerms: 'on',
+      acceptData: 'on',
       // Un navegador manipulado no puede fijar el total.
       total: '1000',
     })) {

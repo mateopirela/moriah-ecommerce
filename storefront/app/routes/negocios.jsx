@@ -1,12 +1,13 @@
 import {useState} from 'react';
-import {Form, Link, data, redirect, useActionData, useLoaderData, useNavigation} from 'react-router';
+import {Form, data, redirect, useActionData, useLoaderData, useNavigation} from 'react-router';
 import {ShippingFields} from '~/components/ShippingFields';
 import {CAFES} from '~/data/cafes';
 import {whatsappUrl} from '~/data/contact';
 import {BUSINESS_TYPES, COMBOS} from '~/data/negocios';
 import {getDb} from '~/db/client.server';
 import {GRINDS, formatCop, toCents} from '~/lib/catalog';
-import {parseShipping, toShippingRecord} from '~/lib/checkout-form';
+import {BusinessContactSchema, consentErrors, parseShipping, toShippingRecord} from '~/lib/checkout-form';
+import {ConsentFields} from '~/components/ConsentFields';
 import {databaseConfigured, siteUrl} from '~/lib/env.server';
 import {businessNotes, parseBusinessOrder, priceCombo, wholesalePrice} from '~/lib/negocios';
 import {createOrder, upsertCustomer} from '~/lib/orders.server';
@@ -37,8 +38,12 @@ export async function action({request}) {
   }
   const formData = await request.formData();
   const order = parseBusinessOrder(formData);
-  const contact = parseShipping(formData);
-  const errors = {...order.errors, ...(contact.success ? {} : contact.errors)};
+  const contact = parseShipping(formData, BusinessContactSchema);
+  const errors = {
+    ...order.errors,
+    ...(contact.success ? {} : contact.errors),
+    ...consentErrors(formData),
+  };
   if (Object.keys(errors).length) {
     return data({errors, values: Object.fromEntries(formData)}, {status: 422});
   }
@@ -53,7 +58,11 @@ export async function action({request}) {
 
   const db = await getDb();
   const customer = await upsertCustomer(db, {email: form.email, name: form.name, phone: form.phone});
-  const shipping = {...toShippingRecord(form), name: `${order.business.name} (${form.name})`};
+  const shipping = {
+    ...toShippingRecord(form),
+    name: `${order.business.name} (${form.name})`,
+    dataConsentAt: new Date().toISOString(),
+  };
   const saved = await createOrder(db, {
     prefix: 'NEG',
     customerId: customer.id,
@@ -245,6 +254,7 @@ export default function Negocios() {
             errors={errors}
             values={values}
             onPlaceChange={setPlace}
+            pedirCedula={false}
             contactLegend="Persona de contacto"
             addressLegend="¿A dónde lo enviamos?"
           />
@@ -287,10 +297,7 @@ export default function Negocios() {
               El pago en línea no está disponible en este momento. Escríbenos por WhatsApp.
             </p>
           )}
-          <p className="neg__legal">
-            Al pagar aceptas nuestros <Link to="/policies/terms-of-service">términos y condiciones</Link>{' '}
-            y la <Link to="/policies/privacy-policy">política de datos personales</Link>.
-          </p>
+          <ConsentFields errors={errors} values={values} />
           <p className="neg__ayuda">
             ¿Más de 24 bolsas o un pedido recurrente?{' '}
             <a

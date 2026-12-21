@@ -401,6 +401,18 @@
   text-underline-offset: 3px;
 }
 
+/* Aceptaciones del checkout: juntas y justo antes del botón de pago */
+.consent {
+  margin: 0.25rem 0 0.9rem;
+}
+.consent .field {
+  margin: 0;
+}
+.consent .checkbox {
+  margin: 0.4rem 0;
+  font-size: 0.8rem;
+}
+
 /* Casillas de consentimiento con área táctil cómoda */
 .checkout__group .checkbox {
   margin-bottom: 0.75rem;

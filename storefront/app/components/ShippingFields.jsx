@@ -13,6 +13,7 @@ export function ShippingFields({
   contactLegend = 'Datos de contacto',
   addressLegend = 'Dirección de entrega',
   flotante = false,
+  pedirCedula = true,
   onPlaceChange,
 }) {
   // El departamento se elige primero y la ciudad se sugiere a partir de él.
@@ -60,6 +61,13 @@ export function ShippingFields({
           {field('email', 'Correo', {type: 'email', autoComplete: 'email', required: true})}
           {field('phone', 'Teléfono / WhatsApp', {type: 'tel', autoComplete: 'tel', required: true})}
         </div>
+        {pedirCedula &&
+          field('cedula', 'Cédula o NIT (para tu factura)', {
+            inputMode: 'numeric',
+            autoComplete: 'off',
+            required: true,
+            maxLength: 15,
+          })}
       </fieldset>
 
       <fieldset className="checkout__group">
