@@ -430,6 +430,8 @@
   color: var(--gold-300);
   font-weight: 700;
 }
+/* El botón va dentro del <form> del carrito: es el form el que no debe encogerse. */
+.sticky-atc > form,
 .sticky-atc .btn {
   flex: none;
 }
