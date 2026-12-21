@@ -58,6 +58,16 @@ describe('correos al cliente', () => {
     expect(orderShippedEmail({...order, tracking: null}, customer).text).toContain('escríbenos');
   });
 
+  it('el correo de envío dice a qué ciudad va y destaca la guía', () => {
+    const {text, html} = orderShippedEmail({...order, tracking: 'Servientrega <123>'}, customer);
+    expect(text).toContain('Ya despachamos tu pedido y va camino a Medellín.');
+    expect(html).toContain('Servientrega &lt;123&gt;');
+    expect(html).toContain('/images/logo-moriah.png');
+    const noCity = orderShippedEmail({...order, shipping: {name: 'Ana'}, tracking: null}, customer);
+    expect(noCity.text).toContain('Ya despachamos tu pedido y va en camino.');
+    expect(noCity.html).not.toContain('Guía de envío');
+  });
+
   it('el pago rechazado no muestra el pedido como si fuera a salir', () => {
     const {text} = orderPaymentFailedEmail(order, customer, 'https://x.co/collections/cafes');
     expect(text).toContain('no lo vamos a despachar');
