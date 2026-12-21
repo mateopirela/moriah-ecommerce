@@ -44,7 +44,7 @@ export default function GraciasPage() {
             backgroundColor: 'rgba(19, 54, 43, 0.15)',
             border: '2px solid var(--primary)',
             borderRadius: '8px',
-            padding: '2.5rem',
+            padding: 'clamp(1.25rem, 5vw, 2.5rem)',
             textAlign: 'center',
             marginBottom: '2rem',
           }}>
