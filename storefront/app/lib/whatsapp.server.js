@@ -2,29 +2,37 @@
  * WhatsApp al cliente por la API de WhatsApp Business de Meta (Cloud API).
  *
  * Variables: WHATSAPP_ACCESS_TOKEN y WHATSAPP_PHONE_NUMBER_ID para enviar. Opcionales:
- * WHATSAPP_TEMPLATE_LANG (idioma con el que se crearon las plantillas, por defecto es_CO)
- * y WHATSAPP_API_VERSION. Sin las dos primeras el canal responde 'not-configured' y el
- * panel ofrece un enlace para enviar el mismo mensaje a mano.
+ * WHATSAPP_TEMPLATE_SHIPPED y WHATSAPP_TEMPLATE_SHIPPED_NO_TRACKING (nombres de las
+ * plantillas), WHATSAPP_TEMPLATE_LANG (idioma con el que se crearon, por defecto es_CO) y
+ * WHATSAPP_API_VERSION. Sin las dos primeras el canal responde 'not-configured' y el panel
+ * ofrece un enlace para enviar el mismo mensaje a mano.
  *
  * Meta solo deja iniciar una conversación con una plantilla aprobada, así que el texto no
  * se manda desde aquí: se manda el nombre de la plantilla y sus variables. Las plantillas
- * de TEMPLATES deben existir en la cuenta, en la categoría "Utilidad", con el mismo nombre
- * y el mismo texto.
+ * de TEMPLATES deben existir en la cuenta, en la categoría "Utilidad", con el mismo texto.
+ *
+ * El número de la API puede no ser el WhatsApp de la tienda (Meta no deja registrar un
+ * número que ya está en la app sin borrar esa cuenta), y lo que el cliente responda ahí
+ * no lo lee nadie. Por eso el mensaje remite al WhatsApp de la tienda.
  */
+import {CONTACT} from '~/data/contact';
 import {env} from '~/lib/env.server';
 
-const DEFAULT_API_VERSION = 'v23.0';
+/** La más reciente al escribir esto (noviembre de 2026). */
+const DEFAULT_API_VERSION = 'v27.0';
 const DEFAULT_TEMPLATE_LANG = 'es_CO';
 
 /** Aviso de "va en camino": una plantilla para cuando hay guía y otra para cuando no. */
 const TEMPLATES = {
   tracked: {
+    env: 'WHATSAPP_TEMPLATE_SHIPPED',
     name: 'pedido_en_camino',
-    body: 'Hola {{1}}, te escribimos de MORIAH Café. Tu pedido {{2}} ya salió y va en camino. Guía de envío: {{3}}. Si tienes alguna duda, respóndenos por aquí.',
+    body: `Hola {{1}}, te escribimos de MORIAH Café. Tu pedido {{2}} ya salió y va en camino. Guía de envío: {{3}}. Si tienes alguna duda, escríbenos al WhatsApp ${CONTACT.phoneDisplay}.`,
   },
   untracked: {
+    env: 'WHATSAPP_TEMPLATE_SHIPPED_NO_TRACKING',
     name: 'pedido_en_camino_sin_guia',
-    body: 'Hola {{1}}, te escribimos de MORIAH Café. Tu pedido {{2}} ya salió y va en camino. Si necesitas la guía de envío, respóndenos por aquí.',
+    body: `Hola {{1}}, te escribimos de MORIAH Café. Tu pedido {{2}} ya salió y va en camino. Si necesitas la guía de envío, escríbenos al WhatsApp ${CONTACT.phoneDisplay}.`,
   },
 };
 
@@ -63,7 +71,7 @@ function oneLine(value) {
 }
 
 /**
- * Plantilla, variables y texto final del aviso de "va en camino". Puro, para poder probarlo.
+ * Plantilla, variables y texto final del aviso de "va en camino".
  * @param {any} order
  * @param {{name?: string}|null} customer
  * @returns {{template: string, params: string[], text: string}}
@@ -71,10 +79,11 @@ function oneLine(value) {
 export function orderShippedWhatsapp(order, customer) {
   const firstName = oneLine(customer?.name ?? order.shipping?.name).split(' ')[0] || 'cliente';
   const tracking = oneLine(order.tracking);
-  const {name, body} = tracking ? TEMPLATES.tracked : TEMPLATES.untracked;
+  const template = tracking ? TEMPLATES.tracked : TEMPLATES.untracked;
   const params = tracking ? [firstName, order.reference, tracking] : [firstName, order.reference];
+  const {body} = template;
   return {
-    template: name,
+    template: env(template.env, template.name),
     params,
     text: body.replace(/\{\{(\d)\}\}/g, (_, n) => params[Number(n) - 1]),
   };

@@ -14,7 +14,14 @@ const order = {
   shipping: {name: 'Ana María Pérez', phone: '300 123 4567'},
 };
 
-const META_VARS = ['WHATSAPP_ACCESS_TOKEN', 'WHATSAPP_PHONE_NUMBER_ID', 'WHATSAPP_TEMPLATE_LANG', 'WHATSAPP_API_VERSION'];
+const META_VARS = [
+  'WHATSAPP_ACCESS_TOKEN',
+  'WHATSAPP_PHONE_NUMBER_ID',
+  'WHATSAPP_TEMPLATE_SHIPPED',
+  'WHATSAPP_TEMPLATE_SHIPPED_NO_TRACKING',
+  'WHATSAPP_TEMPLATE_LANG',
+  'WHATSAPP_API_VERSION',
+];
 
 beforeEach(() => {
   for (const name of META_VARS) delete process.env[name];
@@ -43,7 +50,7 @@ describe('WhatsApp al cliente', () => {
     expect(message.template).toBe('pedido_en_camino');
     expect(message.params).toEqual(['Ana', 'MOR-TEST-1', 'Servientrega 123']);
     expect(message.text).toBe(
-      'Hola Ana, te escribimos de MORIAH Café. Tu pedido MOR-TEST-1 ya salió y va en camino. Guía de envío: Servientrega 123. Si tienes alguna duda, respóndenos por aquí.',
+      'Hola Ana, te escribimos de MORIAH Café. Tu pedido MOR-TEST-1 ya salió y va en camino. Guía de envío: Servientrega 123. Si tienes alguna duda, escríbenos al WhatsApp +57 301 921 1731.',
     );
   });
 
@@ -51,7 +58,7 @@ describe('WhatsApp al cliente', () => {
     const message = orderShippedWhatsapp({...order, tracking: null}, null);
     expect(message.template).toBe('pedido_en_camino_sin_guia');
     expect(message.params).toEqual(['Ana', 'MOR-TEST-1']);
-    expect(message.text).toContain('Si necesitas la guía de envío, respóndenos por aquí.');
+    expect(message.text).toContain('Si necesitas la guía de envío, escríbenos al WhatsApp +57 301 921 1731.');
     expect(message.text).not.toContain('{{');
   });
 
@@ -77,6 +84,20 @@ describe('WhatsApp al cliente', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('con un teléfono que no es un celular no le escribe a Meta', async () => {
+    process.env.WHATSAPP_ACCESS_TOKEN = 'token-de-prueba';
+    process.env.WHATSAPP_PHONE_NUMBER_ID = '1234567890';
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    for (const phone of ['605 3001', 'no tengo', '300-123']) {
+      expect(await whatsappOrderShipped({...order, shipping: {phone}}, null)).toEqual({
+        sent: false,
+        reason: 'no-phone',
+      });
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('le manda a Meta la plantilla con sus variables', async () => {
     process.env.WHATSAPP_ACCESS_TOKEN = 'token-de-prueba';
     process.env.WHATSAPP_PHONE_NUMBER_ID = '1234567890';
@@ -86,7 +107,7 @@ describe('WhatsApp al cliente', () => {
     expect(await whatsappOrderShipped(order, {name: 'Ana María Pérez'})).toEqual({sent: true});
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe('https://graph.facebook.com/v23.0/1234567890/messages');
+    expect(url).toBe('https://graph.facebook.com/v27.0/1234567890/messages');
     expect(init.headers.Authorization).toBe('Bearer token-de-prueba');
     expect(JSON.parse(init.body)).toEqual({
       messaging_product: 'whatsapp',
@@ -110,19 +131,20 @@ describe('WhatsApp al cliente', () => {
     });
   });
 
-  it('respeta el idioma y la versión configurados', async () => {
+  it('respeta el nombre de plantilla, el idioma y la versión configurados', async () => {
     Object.assign(process.env, {
       WHATSAPP_ACCESS_TOKEN: 'token-de-prueba',
       WHATSAPP_PHONE_NUMBER_ID: '1234567890',
+      WHATSAPP_TEMPLATE_SHIPPED: 'aviso_envio_v2',
       WHATSAPP_TEMPLATE_LANG: 'es',
-      WHATSAPP_API_VERSION: 'v27.0',
+      WHATSAPP_API_VERSION: 'v26.0',
     });
     const fetchMock = vi.fn(async () => new Response('{}', {status: 200}));
     vi.stubGlobal('fetch', fetchMock);
     await whatsappOrderShipped(order, null);
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toContain('/v27.0/');
-    expect(JSON.parse(init.body).template.language.code).toBe('es');
+    expect(url).toContain('/v26.0/');
+    expect(JSON.parse(init.body).template).toMatchObject({name: 'aviso_envio_v2', language: {code: 'es'}});
   });
 
   it('si Meta rechaza el mensaje, falla con su respuesta', async () => {
