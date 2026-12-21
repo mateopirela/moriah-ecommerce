@@ -29,15 +29,16 @@ export const MERCH = [
       'El accesorio perfecto para cubrirse del sol y recordarse a uno mismo (y al mundo) que está bien bajar la velocidad.',
   },
   {
-    handle: 'sueter-el-afan',
-    title: 'Suéter El Afán',
+    handle: 'camisa-moriah',
+    title: 'Camisa MORIAH',
     category: 'para-vestir',
-    badge: 'Desconéctate',
-    price: 185000,
-    image: '/images/equipo-moriah.webp',
-    short: 'La prenda que te pones para protegerte del afán de las pantallas.',
+    badge: 'Pausas que te reconectan',
+    price: 95000,
+    tallas: ['S', 'M', 'L', 'XL'],
+    image: '/images/merch-camisa.webp',
+    short: 'Camisa blanca con el logo MORIAH y "Un café para el alma".',
     description:
-      'La ironía perfecta; la prenda que te pones precisamente para protegerte y desconectarte del afán de las pantallas y las reuniones de la ciudad.',
+      'Camisa blanca con el logo de MORIAH, "Un café para el alma" y "Pausas que te reconectan", estampados en verde. Hecho en Colombia.',
   },
 ];
 

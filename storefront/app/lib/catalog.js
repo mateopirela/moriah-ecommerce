@@ -177,6 +177,8 @@ function normalizeMerch(item) {
     subscribable: false,
     hasSizes: false,
     hasGrinds: false,
+    // Tallas de ropa (ej. la camisa); `null` si el producto no tiene.
+    tallas: item.tallas ?? null,
     raw: item,
   };
 }
@@ -269,6 +271,7 @@ export function subscriptionAmounts({cafeHandle, sizeLabel, quantity, place}) {
  */
 export function lineOptions(handle, {size, grind} = {}) {
   const product = getProduct(handle);
+  if (product?.tallas) return [{name: 'Talla', value: size || product.tallas[0]}];
   if (!product?.hasSizes) return [];
   return [
     {name: 'Gramaje', value: size || SIZES[0].label},
@@ -279,6 +282,9 @@ export function lineOptions(handle, {size, grind} = {}) {
 /** Valida y normaliza opciones de un café (evita valores inventados). */
 export function normalizeOptions(handle, {size, grind} = {}) {
   const product = getProduct(handle);
+  if (product?.tallas) {
+    return {size: product.tallas.includes(size) ? size : product.tallas[0], grind: null};
+  }
   if (!product?.hasSizes) return {size: null, grind: null};
   const sizeDef = SIZES.find((s) => s.label === size) ?? SIZES[0];
   const grindValue = GRINDS.includes(grind) ? grind : GRINDS[0];

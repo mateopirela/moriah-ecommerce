@@ -60,7 +60,7 @@ export const meta = ({data}) => {
 
 /** @param {import('react-router').LoaderFunctionArgs} args */
 /** Productos que salieron del catálogo: sus enlaces viejos llevan a la colección. */
-const RETIRED_COFFEES = new Set(['blend-catillo-caturra', 'pocillo-de-verdad', 'tote-bag-abundancia']);
+const RETIRED_COFFEES = new Set(['blend-catillo-caturra', 'pocillo-de-verdad', 'tote-bag-abundancia', 'sueter-el-afan']);
 
 export function loader({params, request}) {
   const product = getProduct(params.handle);
@@ -329,6 +329,9 @@ function BundleProductPage({product}) {
 function MerchProductPage({product}) {
   const {open} = useAside();
   const [qty, setQty] = useState(1);
+  // La talla se elige a propósito: sin valor por defecto para no despachar una talla equivocada.
+  const [talla, setTalla] = useState(null);
+  const faltaTalla = Boolean(product.tallas) && !talla;
   return (
     <div className="product-page">
       <div className="container pdp">
@@ -356,6 +359,28 @@ function MerchProductPage({product}) {
           {product.badge && <span className="badge badge--gold">{product.badge}</span>}
           {product.short && <p className="lede">{product.short}</p>}
           <div className="pdp-buy">
+            {product.tallas && (
+              <div className="variant-group">
+                <span className="variant-group__label">
+                  Talla <span>· {talla ?? 'elige la tuya'}</span>
+                </span>
+                <div className="variant-options" role="radiogroup" aria-label="Talla">
+                  {product.tallas.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      role="radio"
+                      aria-checked={t === talla}
+                      className="variant-option"
+                      data-selected={t === talla}
+                      onClick={() => setTalla(t)}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="pdp-buy__row">
               <div className="qty-stepper" aria-label="Cantidad">
                 <button type="button" aria-label="Disminuir cantidad" onClick={() => setQty((q) => Math.max(1, q - 1))}>
@@ -369,12 +394,14 @@ function MerchProductPage({product}) {
               <AddToCartButton
                 className="btn btn--lg btn--block"
                 handle={product.handle}
+                size={talla}
+                disabled={faltaTalla}
                 quantity={qty}
                 product={product}
                 onClick={() => open('cart')}
               >
                 <IconBag width={18} height={18} aria-hidden="true" />
-                Agregar · {formatCop(product.price * qty)}
+                {faltaTalla ? 'Elige tu talla' : `Agregar · ${formatCop(product.price * qty)}`}
               </AddToCartButton>
             </div>
             <p className="pay-line">

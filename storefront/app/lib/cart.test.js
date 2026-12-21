@@ -76,6 +76,17 @@ describe('buildCart totals', () => {
     expect(buildCart([], {discountCode: 'MIPRIMERTINTO10'}).discount).toBeNull();
   });
 
+  it('pide talla en la camisa y separa las líneas por talla', () => {
+    let lines = addLine([], {handle: 'camisa-moriah', size: 'M'});
+    lines = addLine(lines, {handle: 'camisa-moriah', size: 'L'});
+    lines = addLine(lines, {handle: 'camisa-moriah', size: 'M'});
+    expect(lines.map((l) => [l.size, l.quantity])).toEqual([['M', 2], ['L', 1]]);
+    expect(buildCart(lines).lines[0].options).toEqual([{name: 'Talla', value: 'M'}]);
+    // Una talla inventada vuelve a la primera válida; los cafés no ganan talla.
+    expect(addLine([], {handle: 'camisa-moriah', size: 'XXL'})[0].size).toBe('S');
+    expect(addLine([], {handle: 'gorra-la-pausa', size: 'M'})[0].size).toBeNull();
+  });
+
   it('exposes readable options for cafés only', () => {
     const cart = buildCart([
       {handle: 'pacamara', size: '250 g', grind: 'Molida fina (espresso)', quantity: 1},
@@ -98,7 +109,7 @@ describe('catalog', () => {
   it('builds collections from the local data', () => {
     expect(getCollection('cafes').products.every((p) => p.kind === 'cafe')).toBe(true);
     expect(getCollection('micro-lotes').products.map((p) => p.handle)).toEqual(['bourbon-rosado', 'pacamara', 'tabi', 'geisha']);
-    expect(getCollection('para-vestir').products.map((p) => p.handle)).toEqual(['gorra-la-pausa', 'sueter-el-afan']);
+    expect(getCollection('para-vestir').products.map((p) => p.handle)).toEqual(['gorra-la-pausa', 'camisa-moriah']);
     expect(getCollection('pocillos')).toBeNull();
     expect(getCollection('all').products.length).toBeGreaterThan(5);
     expect(getCollection('nope')).toBeNull();
