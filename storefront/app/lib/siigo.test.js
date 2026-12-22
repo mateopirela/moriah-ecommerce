@@ -183,15 +183,15 @@ describe('factura', () => {
   });
 
   it('abre el kit en sus tres cafés sin perder un peso', () => {
-    const lines = expandOrderLines([line('kit-tres-origenes', 'Kit Tres Variedades', 119000, 2)]);
-    expect(lines.map((l) => l.handle)).toEqual(['bourbon-rosado', 'pacamara', 'tabi']);
-    expect(lines.reduce((acc, l) => acc + l.unitPrice, 0)).toBe(119000);
+    const lines = expandOrderLines([line('kit-tres-origenes', 'Kit Tres Variedades', 133000, 2)]);
+    expect(lines.map((l) => l.handle)).toEqual(['bourbon-rosado', 'caturra', 'geisha']);
+    expect(lines.reduce((acc, l) => acc + l.unitPrice, 0)).toBe(133000);
     expect(lines.every((l) => l.quantity === 2)).toBe(true);
 
-    const o = order([line('kit-tres-origenes', 'Kit Tres Variedades', 119000, 2)]);
+    const o = order([line('kit-tres-origenes', 'Kit Tres Variedades', 133000, 2)]);
     const payload = siigoInvoicePayload(o, {identification: '1'}, {config});
-    expect(payload.items.map((i) => i.code)).toEqual(['1399992', '1399994', '1399990']);
-    expect(payload.payments[0].value).toBe(238000);
+    expect(payload.items.map((i) => i.code)).toEqual(['1399992', '1399995', '1399991']);
+    expect(payload.payments[0].value).toBe(266000);
   });
 
   it('factura el envío con su propio producto e IVA', () => {

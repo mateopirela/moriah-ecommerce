@@ -382,10 +382,10 @@ function LineasSection() {
         <div className="tx-ofertas" data-reveal>
           <OfertaCard
             img="/images/kit-tres-origenes-cut.webp"
-            imgAlt="Kit con las bolsas de Pacamara, Bourbon Rosado y Tabi"
+            imgAlt="Kit con las bolsas de Bourbon Rosado, Caturra y Geisha"
             eyebrow="Kit tres variedades"
             chip={`−${formatCop(KIT_SUMA - KIT_PRECIO)}`}
-            title="Pacamara, Bourbon Rosado y Tabi"
+            title="Bourbon Rosado, Caturra y Geisha"
             texto="Pruébalos lado a lado o regálalos."
             precio={formatCop(KIT_PRECIO)}
             tachado={formatCop(KIT_SUMA)}

@@ -299,10 +299,10 @@ export const BUNDLE = {
   title: 'Kit Tres Variedades',
   badge: '$15.000 DCTO',
   discountAmount: 15000,
-  includes: ['bourbon-rosado', 'pacamara', 'tabi'],
+  includes: ['bourbon-rosado', 'caturra', 'geisha'],
   image: '/images/kit-tres-origenes.webp',
   description:
-    'Los tres cafés de Pitalito, Huila, en un solo kit: Bourbon Rosado, Pacamara y Tabi. Para probarlos lado a lado o para regalar, con $15.000 de descuento frente a comprarlos por separado.',
+    'Los tres cafés de Pitalito, Huila, en un solo kit: Bourbon Rosado, Caturra y Geisha. Para probarlos lado a lado o para regalar, con $15.000 de descuento frente a comprarlos por separado.',
 };
 
 /** Precio del kit: la suma de los 3 cafés menos el descuento fijo. */
