@@ -37,7 +37,7 @@ export const ARTICULOS = [
     category: "Guía",
     date: '2026-12-28',
     minutes: 3,
-    img: "/images/kit-bolsas.webp",
+    img: "/images/kit-tres-origenes.webp",
     cta: {texto: '¿Buscas un café para regalar?', boton: 'Ver el kit', url: '/products/kit-tres-origenes'},
     body: [
       {type: 'p', text: "Para acertar con un café de regalo, averigua tres cosas: si la persona tiene molino, cómo prepara el café y qué sabores le gustan. Con eso ya sabes si comprar grano o molido y si conviene una sola bolsa o un kit para comparar."},
