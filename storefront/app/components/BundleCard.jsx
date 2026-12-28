@@ -2,11 +2,11 @@ import {Link} from 'react-router';
 import {BUNDLE, bundlePrice, formatCop} from '~/data/cafes';
 import {IconArrowRight} from '~/components/Icons';
 
-/** Launch bundle card — raises AOV ("Kit tres orígenes -$15.000"). */
+/** Launch bundle card — raises AOV ("Kit Tres Variedades"). */
 export function BundleCard() {
   return (
     <article className="product-card product-card--bundle">
-      <span className="badge badge--gold product-card__badge">{BUNDLE.badge}</span>
+      {BUNDLE.badge ? <span className="badge badge--gold product-card__badge">{BUNDLE.badge}</span> : null}
       <Link
         className="product-card__media"
         to={`/products/${BUNDLE.handle}`}

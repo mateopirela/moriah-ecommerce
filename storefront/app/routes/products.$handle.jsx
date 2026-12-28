@@ -257,7 +257,7 @@ function CafeProductPage({cafe}) {
   );
 }
 
-/** PDP del kit de lanzamiento ("Kit Tres Variedades −15%"). */
+/** PDP del kit de lanzamiento ("Kit Tres Variedades"). */
 function BundleProductPage({product}) {
   const {open} = useAside();
   const items = product.includes.map((h) => getCafe(h)).filter(Boolean);

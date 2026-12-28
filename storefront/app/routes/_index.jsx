@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {Link} from 'react-router';
-import {BUNDLE, CAFES, bundlePrice, formatCop, getCafe, subscriptionPrice} from '~/data/cafes';
+import {CAFES, bundlePrice, formatCop, getCafe, subscriptionPrice} from '~/data/cafes';
 import {MERCH} from '~/data/merch';
 import {PromesasStrip} from '~/components/PromesasStrip';
 import {useReveal} from '~/lib/useReveal';
@@ -240,7 +240,6 @@ function BannerHome() {
    ============================================================ */
 const PRECIO_DESDE = Math.min(...CAFES.map((c) => c.price));
 const KIT_PRECIO = bundlePrice();
-const KIT_SUMA = BUNDLE.includes.reduce((acc, h) => acc + (getCafe(h)?.price ?? 0), 0);
 
 /** Café de la casa: va primero en la fila (con foto de la bolsa); su ficha está en el catálogo. */
 const CASA = {
@@ -384,11 +383,10 @@ function LineasSection() {
             img="/images/kit-tres-origenes-cut.webp"
             imgAlt="Kit con las bolsas de Bourbon Rosado, Caturra y Geisha"
             eyebrow="Kit tres variedades"
-            chip={`−${formatCop(KIT_SUMA - KIT_PRECIO)}`}
+            chip="Envío gratis"
             title="Bourbon Rosado, Caturra y Geisha"
             texto="Pruébalos lado a lado o regálalos."
             precio={formatCop(KIT_PRECIO)}
-            tachado={formatCop(KIT_SUMA)}
             cta="Armar mi kit"
             to="/products/kit-tres-origenes"
           />

@@ -292,17 +292,17 @@ export const CAFES = [
   },
 ];
 
-// Bundle de lanzamiento — sube el ticket promedio. El descuento es un monto fijo sobre la
-// suma de los tres cafés, así el precio del kit sigue a los precios de cada café.
+// Bundle de lanzamiento. El precio del kit sigue a los precios de cada café: es la suma de
+// los tres menos `discountAmount` (hoy sin descuento).
 export const BUNDLE = {
   handle: 'kit-tres-origenes',
   title: 'Kit Tres Variedades',
-  badge: '$15.000 DCTO',
-  discountAmount: 15000,
+  badge: '',
+  discountAmount: 0,
   includes: ['bourbon-rosado', 'caturra', 'geisha'],
   image: '/images/kit-tres-origenes.webp',
   description:
-    'Los tres cafés de Pitalito, Huila, en un solo kit: Bourbon Rosado, Caturra y Geisha. Para probarlos lado a lado o para regalar, con $15.000 de descuento frente a comprarlos por separado.',
+    'Los tres cafés de Pitalito, Huila, en un solo kit: Bourbon Rosado, Caturra y Geisha. Para probarlos lado a lado o para regalar. Tres bolsas de 250 g con envío gratis.',
 };
 
 /** Precio del kit: la suma de los 3 cafés menos el descuento fijo. */

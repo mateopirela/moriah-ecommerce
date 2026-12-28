@@ -189,10 +189,8 @@ function normalizeBundle() {
     kind: 'bundle',
     title: BUNDLE.title,
     price: bundlePrice(),
-    compareAtPrice: BUNDLE.includes.reduce(
-      (acc, h) => acc + (getCafe(h)?.price ?? 0),
-      0,
-    ),
+    // Precio tachado solo si el kit cuesta menos que los cafés por separado.
+    compareAtPrice: BUNDLE.discountAmount ? bundlePrice() + BUNDLE.discountAmount : null,
     image: BUNDLE.image,
     description: BUNDLE.description,
     badge: BUNDLE.badge,
