@@ -54,7 +54,7 @@ export function BillingFields({
       {nit && (
         <div className="field-row">
           <div className={cls('razonSocial')}>
-            <label htmlFor="f-razonSocial">Razón social (como está en el RUT)</label>
+            <label htmlFor="f-razonSocial">Razón social (según RUT)</label>
             <input
               id="f-razonSocial"
               name="razonSocial"
