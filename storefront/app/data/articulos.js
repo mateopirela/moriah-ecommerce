@@ -31,6 +31,63 @@
  */
 export const ARTICULOS = [
   {
+    handle: "cafe-de-especialidad-barranquilla",
+    title: "Café de especialidad en Barranquilla: una marca que nace aquí",
+    excerpt: "Moriah es una marca de café de especialidad que nace en Barranquilla, con cafés de Huila y Santander. Cómo elegirlo, prepararlo en clima cálido y pedirlo.",
+    category: "Guía",
+    date: '2026-12-28',
+    minutes: 3,
+    img: "/images/origen-taza.webp",
+    cta: {texto: 'Pide tu café en Barranquilla', boton: 'Ver nuestros cafés', url: '/collections/cafes'},
+    body: [
+      {type: 'p', text: "Moriah es una marca de café de especialidad que surge en Barranquilla. Trabajamos cafés de Huila y Santander, y aquí en la ciudad puedes pedirlo para recibirlo en casa."},
+      {type: 'h2', text: "De Barranquilla, con café de Huila y Santander"},
+      {type: 'p', text: "En Barranquilla no crece café, pero sí se toma, y mucho. Moriah nace aquí con una idea sencilla: un café para el alma, con origen claro, para que sepas qué hay en tu taza."},
+      {type: 'h2', text: "Cómo reconocer un café de especialidad"},
+      {
+        type: 'ul',
+        items: [
+          "El empaque dice de dónde viene: región y, ojalá, finca.",
+          "Nombra la variedad.",
+          "Indica el proceso, por ejemplo lavado o natural.",
+          "Describe las notas que puedes encontrar en la taza.",
+        ],
+      },
+      {type: 'h2', text: "Qué café probar"},
+      {type: 'p', text: "Estos tres son de Pitalito, Huila:"},
+      {
+        type: 'ul',
+        items: [
+          "[Caturra](/products/caturra): mandarina, panela y chocolate.",
+          "[Bourbon Rosado](/products/bourbon-rosado): flores blancas, durazno, frutos amarillos y azúcar de caña.",
+          "[Geisha](/products/geisha): jazmín, té verde, mandarina y miel ligera.",
+        ],
+      },
+      {type: 'p', text: "Los tres son de proceso lavado. Si quieres compararlos, el [kit Tres Variedades](/products/kit-tres-origenes) trae una bolsa de 250 g de cada uno, en grano, por $148.000 con envío gratis."},
+      {type: 'h2', text: "Para el calor: café frío en casa"},
+      {
+        type: 'ol',
+        items: [
+          "Mezcla 80 g de café de molienda gruesa con 1 litro de agua fría.",
+          "Déjalo tapado en la nevera entre 12 y 16 horas.",
+          "Cuélalo con un filtro de papel o de tela.",
+          "Sírvelo con hielo, solo o rebajado con agua o leche a tu gusto.",
+        ],
+      },
+      {type: 'p', text: "Guárdalo en la nevera y tómalo en los dos días siguientes."},
+      {type: 'h2', text: "Envíos en Barranquilla y alrededores"},
+      {type: 'p', text: "El envío a Barranquilla cuesta $6.000. A Soledad, Malambo, Galapa y Puerto Colombia cuesta $12.000. Es gratis en pedidos desde $100.000, antes de descuentos."},
+      {type: 'h2', text: "Preguntas frecuentes"},
+      {type: 'h3', text: "¿Moriah es una marca de Barranquilla?"},
+      {type: 'p', text: "Sí. La marca surge en Barranquilla y trabaja con cafés de Huila y Santander."},
+      {type: 'h3', text: "¿Cuánto cuesta el envío en Barranquilla?"},
+      {type: 'p', text: "$6.000, y es gratis desde $100.000."},
+      {type: 'h3', text: "¿Cómo pago?"},
+      {type: 'p', text: "Con Nequi, PSE o tarjeta."},
+      {type: 'p', text: "Mira todos los [cafés de Moriah](/collections/cafes)."},
+    ],
+  },
+  {
     handle: "cafe-para-regalo",
     title: "Café para regalo: cómo elegir sin equivocarte",
     excerpt: "Qué café regalar según la persona: si tiene molino, cómo lo prepara y qué sabores le gustan. Con un ejemplo de kit de tres variedades de Huila.",
