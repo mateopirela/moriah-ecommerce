@@ -1,3 +1,4 @@
+import {getTaxRegime} from '~/data/billing';
 import {and, count, desc, eq, isNotNull, isNull} from 'drizzle-orm';
 import {Form, Link, redirect, useActionData, useLoaderData, useNavigation} from 'react-router';
 import {getDb} from '~/db/client.server';
@@ -377,6 +378,12 @@ export default function AdminOrders() {
                       <>
                         <br />
                         Cédula/NIT: {s.cedula}
+                      </>
+                    ) : null}
+                    {s.razonSocial ? (
+                      <>
+                        <br />
+                        Factura a: {s.razonSocial} ({getTaxRegime(s.taxRegime)?.label})
                       </>
                     ) : null}
                   </p>

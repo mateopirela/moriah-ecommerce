@@ -2,6 +2,7 @@
  * Siigo — armado de la factura a partir de un pedido. Todo aquí es puro (sin red ni
  * base de datos) para poder probarlo; el cliente del API vive en `siigo.server.js`.
  */
+import {getTaxRegime} from '~/data/billing';
 import {BUNDLE, getCafe} from '~/data/cafes';
 import {DANE_MUNICIPIOS} from '~/data/dane';
 import {SIIGO, SIIGO_PRODUCTS, SIIGO_STATE_CODES} from '~/data/siigo';
@@ -85,6 +86,18 @@ export function siigoCity({city, region} = {}) {
  */
 export function orderIdentification(order) {
   const s = order.shipping ?? {};
+  // El comprador dijo que factura con NIT: no hay que adivinarlo por el número.
+  const nit = s.docType === 'NIT' ? digits(s.taxId || s.cedula) : '';
+  if (nit) {
+    const parsed = parseIdentification(nit);
+    const identification = parsed?.company ? parsed.identification : nit;
+    return {
+      identification,
+      company: Boolean(parsed?.company),
+      nit: true,
+      checkDigit: parsed?.company ? parsed.checkDigit : String(nitCheckDigit(identification)),
+    };
+  }
   return (
     parseIdentification(s.taxId) ??
     parseIdentification(s.cedula) ?? {identification: SIIGO.finalConsumerId, company: false, generic: true}
@@ -101,6 +114,8 @@ export function siigoCustomerPayload(order, customer) {
   const id = orderIdentification(order);
   const contactName = customer?.name || s.name || '';
   const [firstName, lastName] = splitName(contactName);
+  const regime = s.docType === 'NIT' ? getTaxRegime(s.taxRegime) : null;
+  const usesNit = id.company || id.nit;
   const phone = digits(s.phone ?? customer?.phone).slice(-10);
   const city = siigoCity(s);
   const address = [s.address, s.address2, city ? null : [s.city, s.region].filter(Boolean).join(', ')]
@@ -111,14 +126,18 @@ export function siigoCustomerPayload(order, customer) {
   return {
     type: 'Customer',
     person_type: id.company ? 'Company' : 'Person',
-    id_type: id.company ? '31' : '13',
+    id_type: usesNit ? '31' : '13',
     identification: id.identification,
-    ...(id.company ? {check_digit: id.checkDigit} : {}),
-    name: id.company ? [(s.businessName || s.name || contactName).slice(0, 100)] : [firstName, lastName],
+    ...(usesNit ? {check_digit: id.checkDigit} : {}),
+    name: id.company
+      ? [(s.razonSocial || s.businessName || s.name || contactName).slice(0, 100)]
+      : id.nit && s.razonSocial
+        ? splitName(s.razonSocial)
+        : [firstName, lastName],
     branch_office: 0,
     active: true,
-    vat_responsible: false,
-    fiscal_responsibilities: [{code: 'R-99-PN'}],
+    vat_responsible: regime?.vat ?? false,
+    fiscal_responsibilities: [{code: regime?.code ?? 'R-99-PN'}],
     address: {address, ...(city ? {city} : {})},
     phones: phone ? [{number: phone}] : [],
     contacts: [

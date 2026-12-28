@@ -315,3 +315,33 @@ describe('datos de facturación', () => {
     expect(publicShipping(undefined).name).toBeUndefined();
   });
 });
+
+describe('factura con NIT', () => {
+  it('usa la razón social y el régimen que eligió el comprador', () => {
+    const payload = siigoCustomerPayload(
+      {shipping: {docType: 'NIT', cedula: '900123456', razonSocial: 'Cafés del Norte S.A.S.', taxRegime: 'iva'}},
+      {email: 'a@b.co', name: 'Ana Pérez'},
+    );
+    expect(payload).toMatchObject({
+      person_type: 'Company',
+      id_type: '31',
+      identification: '900123456',
+      name: ['Cafés del Norte S.A.S.'],
+      vat_responsible: true,
+      fiscal_responsibilities: [{code: 'R-99-PN'}],
+    });
+  });
+
+  it('una persona natural con NIT va como persona con documento NIT', () => {
+    const payload = siigoCustomerPayload(
+      {shipping: {docType: 'NIT', cedula: '1045678901', razonSocial: 'Ana María Pérez Gómez', taxRegime: 'simple'}},
+      {email: 'a@b.co', name: 'Ana'},
+    );
+    expect(payload).toMatchObject({
+      person_type: 'Person',
+      id_type: '31',
+      name: ['Ana María', 'Pérez Gómez'],
+      fiscal_responsibilities: [{code: 'O-47'}],
+    });
+  });
+});

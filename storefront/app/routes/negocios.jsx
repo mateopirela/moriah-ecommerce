@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {Form, data, redirect, useActionData, useLoaderData, useNavigation} from 'react-router';
+import {BillingFields} from '~/components/BillingFields';
 import {ShippingFields} from '~/components/ShippingFields';
 import {CAFES} from '~/data/cafes';
 import {whatsappUrl} from '~/data/contact';
@@ -62,7 +63,7 @@ export async function action({request}) {
     ...toShippingRecord(form),
     name: `${order.business.name} (${form.name})`,
     // Para la factura de Siigo: a nombre del negocio y con su NIT.
-    businessName: order.business.name,
+    businessName: form.docType === 'NIT' ? form.razonSocial : order.business.name,
     taxId: order.business.taxId,
     dataConsentAt: new Date().toISOString(),
   };
@@ -239,7 +240,6 @@ export default function Negocios() {
           <h2 id="neg-datos">3. Datos del negocio y entrega</h2>
           {field('businessName', 'Nombre del negocio', {autoComplete: 'organization'})}
           <div className="field-row">
-            {field('taxId', 'NIT o cédula', {inputMode: 'numeric'})}
             <div className={`field${errors.businessType ? ' field--error' : ''}`}>
               <label htmlFor="f-businessType">Tipo de negocio</label>
               <select id="f-businessType" name="businessType" defaultValue={values.businessType ?? ''} required>
@@ -254,6 +254,7 @@ export default function Negocios() {
               </select>
             </div>
           </div>
+          <BillingFields errors={errors} values={values} numberName="taxId" defaultType="NIT" />
           <ShippingFields
             errors={errors}
             values={values}

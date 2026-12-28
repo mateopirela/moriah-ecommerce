@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {getTaxRegime} from '~/data/billing';
 import {DEPARTAMENTOS} from '~/data/colombia';
 
 const phone = z
@@ -21,6 +22,9 @@ export const ShippingSchema = z.object({
   email: z.string().trim().toLowerCase().email('Ingresa un correo válido'),
   phone,
   cedula,
+  docType: z.enum(['CC', 'NIT']).optional().default('CC'),
+  razonSocial: z.string().trim().max(100, 'Máximo 100 caracteres').optional().default(''),
+  taxRegime: z.string().trim().optional().default(''),
   address: z.string().trim().min(5, 'Ingresa la dirección de entrega').max(200),
   address2: z.string().trim().max(120).optional().default(''),
   city: z.string().trim().min(2, 'Ingresa la ciudad').max(80),
@@ -30,6 +34,17 @@ export const ShippingSchema = z.object({
 
 /** Contacto de pedidos de negocio: el NIT ya se pide en su propio campo. */
 export const BusinessContactSchema = ShippingSchema.omit({cedula: true});
+
+/** Con NIT la factura necesita además razón social y régimen. */
+function billingErrors(values) {
+  const errors = {};
+  if (values.docType !== 'NIT') return errors;
+  if (String(values.razonSocial ?? '').trim().length < 3) {
+    errors.razonSocial = 'Escribe la razón social';
+  }
+  if (!getTaxRegime(values.taxRegime)) errors.taxRegime = 'Elige el régimen tributario';
+  return errors;
+}
 
 /**
  * @param {FormData} formData
@@ -41,8 +56,9 @@ export function parseShipping(formData, schema = ShippingSchema) {
     [...formData.entries()].filter(([, v]) => typeof v === 'string'),
   );
   const result = schema.safeParse(values);
-  if (result.success) return {success: true, data: result.data};
-  const errors = {};
+  const errors = billingErrors(values);
+  if (result.success && !Object.keys(errors).length) return {success: true, data: result.data};
+  if (result.success) return {success: false, errors, values};
   for (const [key, messages] of Object.entries(result.error.flatten().fieldErrors)) {
     errors[key] = messages?.[0] ?? 'Revisa este campo';
   }
@@ -81,6 +97,9 @@ export function toShippingRecord(data) {
   return {
     name: data.name,
     cedula: data.cedula,
+    ...(data.docType === 'NIT'
+      ? {docType: 'NIT', razonSocial: data.razonSocial, taxRegime: data.taxRegime}
+      : {}),
     phone: data.phone,
     address: data.address,
     address2: data.address2 || null,

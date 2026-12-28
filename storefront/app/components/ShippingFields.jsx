@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react';
+import {BillingFields} from '~/components/BillingFields';
 import {DEPARTAMENTOS} from '~/data/colombia';
 import {MUNICIPIOS} from '~/data/municipios';
 
@@ -61,13 +62,7 @@ export function ShippingFields({
           {field('email', 'Correo', {type: 'email', autoComplete: 'email', required: true})}
           {field('phone', 'Teléfono / WhatsApp', {type: 'tel', autoComplete: 'tel', required: true})}
         </div>
-        {pedirCedula &&
-          field('cedula', 'Cédula o NIT (para tu factura)', {
-            inputMode: 'numeric',
-            autoComplete: 'off',
-            required: true,
-            maxLength: 15,
-          })}
+        {pedirCedula && <BillingFields errors={errors} values={values} flotante={flotante} />}
       </fieldset>
 
       <fieldset className="checkout__group">
