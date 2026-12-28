@@ -14,18 +14,149 @@
  *  - date:      fecha ISO 'YYYY-MM-DD'.
  *  - minutes:   minutos de lectura aproximados.
  *  - img:       imagen de portada (ruta en /public/images).
+ *  - cta:       opcional, {texto, boton, url} para el botón al final.
  *  - body:      bloques de contenido, en orden:
  *      {type: 'p',  text}            párrafo
  *      {type: 'h2', text}            subtítulo
+ *      {type: 'h3', text}            subtítulo menor (preguntas frecuentes)
  *      {type: 'ul', items: [...]}    lista con viñetas
  *      {type: 'ol', items: [...]}    lista numerada
  *      {type: 'quote', text}         cita destacada
+ *
+ * En párrafos y listas se pueden poner enlaces así: [texto](/ruta o https://...).
  *
  * Tip de contenido: escribe cosas que sirvan de verdad (recetas, guías,
  * explicaciones). Evita promesas de salud o afirmaciones que no puedas
  * respaldar.
  */
 export const ARTICULOS = [
+  {
+    handle: "cafe-para-regalo",
+    title: "Café para regalo: cómo elegir sin equivocarte",
+    excerpt: "Qué café regalar según la persona: si tiene molino, cómo lo prepara y qué sabores le gustan. Con un ejemplo de kit de tres variedades de Huila.",
+    category: "Guía",
+    date: '2026-12-28',
+    minutes: 3,
+    img: "/images/kit-bolsas.webp",
+    cta: {texto: '¿Buscas un café para regalar?', boton: 'Ver el kit', url: '/products/kit-tres-origenes'},
+    body: [
+      {type: 'p', text: "Para acertar con un café de regalo, averigua tres cosas: si la persona tiene molino, cómo prepara el café y qué sabores le gustan. Con eso ya sabes si comprar grano o molido y si conviene una sola bolsa o un kit para comparar."},
+      {type: 'p', text: "No hace falta saber de catación. Basta con mirar su cocina."},
+      {type: 'h2', text: "Primero, el molino"},
+      {type: 'p', text: "El café en grano conserva mejor el aroma, pero sin molino se queda en la bolsa. Si no ves uno en la casa y no puedes preguntar, busca café molido para su método, o regala el molino junto con el café."},
+      {type: 'h2', text: "Después, cómo lo prepara"},
+      {
+        type: 'ul',
+        items: [
+          "Prensa francesa: molienda gruesa.",
+          "Chemex: molienda media-gruesa.",
+          "V60 o cafetera de goteo: molienda media.",
+          "Aeropress: molienda de fina a media-fina.",
+          "Espresso: molienda fina.",
+        ],
+      },
+      {type: 'p', text: "Hay más detalle en la [guía de molienda](/blog/molienda-del-cafe-guia-rapida)."},
+      {type: 'h2', text: "Qué sabores le gustan"},
+      {
+        type: 'ul',
+        items: [
+          "Si le gusta el chocolate y la panela, busca un café con esas notas, como el [Caturra](/products/caturra), que además tiene mandarina.",
+          "Si prefiere la fruta, el [Bourbon Rosado](/products/bourbon-rosado) tiene durazno y frutos amarillos, con flores blancas y azúcar de caña.",
+          "Si toma té o le gusta lo floral, el [Geisha](/products/geisha) tiene jazmín, té verde, mandarina y miel ligera.",
+        ],
+      },
+      {type: 'h2', text: "¿Una bolsa o un kit?"},
+      {type: 'p', text: "Una bolsa funciona cuando ya sabes qué le gusta. El kit sirve cuando no estás seguro, o cuando quieres regalar también el rato de probar y comparar."},
+      {type: 'p', text: "El [kit Tres Variedades de Moriah](/products/kit-tres-origenes) trae Bourbon Rosado, Caturra y Geisha de Pitalito, Huila, en tres bolsas de 250 g en grano. Cuesta $148.000 con envío gratis. Como viene en grano, es para alguien que tenga molino."},
+      {type: 'h2', text: "Qué revisar antes de comprar cualquier kit"},
+      {
+        type: 'ul',
+        items: [
+          "Los gramos totales. Dos kits de precio parecido pueden traer cantidades muy distintas.",
+          "Si es grano o molido.",
+          "El origen de cada café.",
+          "Las notas de cada uno. Si las tres bolsas prometen lo mismo, la comparación dice poco.",
+          "El tiempo de entrega.",
+        ],
+      },
+      {type: 'h2', text: "Para que llegue a tiempo"},
+      {type: 'p', text: "Compra con margen sobre la fecha. En Moriah, los envíos a Bogotá toman de 2 a 3 días hábiles y al resto del país de 3 a 5. Los fines de semana y festivos no cuentan."},
+      {type: 'p', text: "Quien lo recibe puede guardarlo cerrado en un lugar fresco, seco y sin luz. Una vez abierta cada bolsa, lo mejor es consumirla dentro de los 30 días. Por eso, con tres bolsas, conviene abrirlas de a una si no van a hacer la comparación. Aquí está la [guía para guardar el café en casa](/blog/como-guardar-tu-cafe-en-casa)."},
+      {type: 'h2', text: "Preguntas frecuentes"},
+      {type: 'h3', text: "¿Qué le puedo regalar a alguien a quien le gusta el café?"},
+      {type: 'p', text: "Un café con origen claro que pueda preparar con lo que ya tiene. Si tiene molino y le gusta probar, un kit de varias variedades."},
+      {type: 'h3', text: "¿Es mejor regalar café en grano o molido?"},
+      {type: 'p', text: "En grano si tiene molino. Molido si no, ajustado a su método."},
+      {type: 'h3', text: "¿Cómo acompaño el regalo?"},
+      {type: 'p', text: "Con una nota corta que diga por qué lo elegiste, o con una invitación a tomar la primera taza juntos."},
+      {type: 'p', text: "Si ya sabes que tiene molino, puedes ver el [kit de café para regalo](/products/kit-tres-origenes)."},
+    ],
+  },
+  {
+    handle: "cafe-bourbon-rosado",
+    title: "Café Bourbon Rosado: qué es, a qué sabe y cuánto cuesta",
+    excerpt: "Qué es el café Bourbon Rosado, de dónde viene, qué notas tiene y cuánto cuesta. Cómo prepararlo en casa y qué revisar antes de comprarlo.",
+    category: "Origen",
+    date: '2026-12-28',
+    minutes: 4,
+    img: "/images/cafe-bourbon-rosado.webp",
+    cta: {texto: 'Prueba nuestro Bourbon Rosado', boton: 'Comprar Bourbon Rosado', url: '/products/bourbon-rosado'},
+    body: [
+      {type: 'p', text: "El café Bourbon Rosado es una variedad de arábica cuyas cerezas maduran en un tono rosado, entre salmón y naranja, en lugar del rojo más común. En taza se le reconoce por sus notas florales y de fruta, un dulzor claro y una acidez viva."},
+      {type: 'p', text: "Se cultiva en Colombia, y el sur del Huila es una de las zonas que más se asocian con su nombre."},
+      {type: 'h2', text: "De dónde viene el Bourbon Rosado"},
+      {type: 'p', text: "El nombre hace pensar en un Bourbon, y durante años se explicó como un cruce natural entre Bourbon rojo y Bourbon amarillo. Hoy esa historia está en duda. En 2023, el importador Café Imports publicó análisis genéticos según los cuales la planta procedería de una variedad autóctona de Etiopía. El punto no está cerrado, como explica [este reportaje de Perfect Daily Grind](https://perfectdailygrind.com/es/2023/12/05/bourbon-rosado-nuevo-favorito-cafes-especiales/)."},
+      {type: 'p', text: "Sobre su llegada a Colombia también hay relatos. En ese mismo reportaje, un caficultor cuenta que en su zona creen que se originó en el sur del Huila y que apareció en los años ochenta en San Adolfo, municipio de Acevedo. Es un testimonio, no un registro comprobado."},
+      {type: 'h2', text: "A qué sabe"},
+      {type: 'p', text: "No hay un solo Bourbon. Existe el rojo, el amarillo, el naranja y el rosado, y dos bolsas que digan \"Bourbon Rosado\" pueden saber muy distinto. Influyen la finca donde crece, la altura, el clima, el momento en que se recoge la cereza, el proceso y el tueste. Por eso conviene leer las notas de cada café y no quedarse con el nombre de la variedad."},
+      {type: 'p', text: "En Moriah, nuestro [Bourbon Rosado](/products/bourbon-rosado) viene de Pitalito, Huila, crece a 1.680 metros y es de proceso lavado, que suele dar una taza limpia. Este es su perfil:"},
+      {
+        type: 'ul',
+        items: [
+          "Notas: flores blancas, durazno, frutos amarillos y azúcar de caña.",
+          "Cuerpo: ligero y sedoso.",
+          "Acidez: brillante.",
+        ],
+      },
+      {type: 'p', text: "Acidez no quiere decir sabor agrio. En café se llama así a esa sensación fresca, parecida a la de una fruta madura. El cuerpo es el peso que sientes en la boca, y aquí es más cercano al de un té que al de un chocolate caliente."},
+      {type: 'h2', text: "Cómo prepararlo en casa"},
+      {type: 'p', text: "Un método filtrado, como [V60](/blog/como-preparar-cafe-en-v60) o [Chemex](/blog/como-preparar-cafe-en-chemex), deja una taza limpia y permite distinguir las notas. Si te gusta con más peso, prueba la [prensa francesa](/blog/como-preparar-cafe-en-prensa-francesa)."},
+      {type: 'p', text: "Un punto de partida:"},
+      {
+        type: 'ol',
+        items: [
+          "Pesa 16 g de café para 250 ml de agua (proporción cercana a 1:16).",
+          "Calienta el agua entre 92 y 96 °C. Si no tienes termómetro, déjala reposar un momento después de hervir.",
+          "Muele justo antes de preparar, con molienda media para V60, un poco más gruesa para Chemex y gruesa para prensa.",
+          "Prueba la taza caliente y otra vez tibia.",
+        ],
+      },
+      {type: 'p', text: "Si sabe agrio o aguado, muele más fino. Si sabe amargo o deja la boca seca, muele más grueso. En la [guía de molienda](/blog/molienda-del-cafe-guia-rapida) está el detalle por método."},
+      {type: 'h2', text: "Cuánto cuesta el café Bourbon Rosado"},
+      {type: 'p', text: "El Bourbon Rosado de Moriah cuesta $45.000 la bolsa de 250 g (precio a diciembre de 2026). Eso es $18.000 por cada 100 g. Con la proporción de arriba, una bolsa rinde unas 16 tazas de 250 ml."},
+      {type: 'p', text: "En el mercado vas a encontrar precios distintos. Para compararlos, mira el precio por 100 g y no el de la bolsa, porque los tamaños cambian."},
+      {type: 'h2', text: "Qué revisar antes de comprarlo"},
+      {
+        type: 'ul',
+        items: [
+          "Origen: que diga región y, si es posible, finca.",
+          "Proceso: lavado, natural u otro. Cambia bastante el sabor.",
+          "Notas de cata del lote.",
+          "Presentación: grano o molido, según si tienes molino.",
+        ],
+      },
+      {type: 'h2', text: "Preguntas frecuentes"},
+      {type: 'h3', text: "¿Qué es el café Bourbon Rosado?"},
+      {type: 'p', text: "Es una variedad de arábica de cereza rosada, apreciada en el café de especialidad por su perfil floral y frutal. A pesar del nombre, su parentesco con el Bourbon está en discusión."},
+      {type: 'h3', text: "¿Qué notas tiene?"},
+      {type: 'p', text: "Depende del lote. El de Moriah tiene flores blancas, durazno, frutos amarillos y azúcar de caña."},
+      {type: 'h3', text: "¿Es un café fuerte?"},
+      {type: 'p', text: "El de Moriah es de cuerpo ligero y acidez brillante. Si buscas una taza pesada y amarga, no es lo que vas a encontrar."},
+      {type: 'h3', text: "¿Cuánto cuesta?"},
+      {type: 'p', text: "El de Moriah, $45.000 por 250 g."},
+      {type: 'p', text: "Si quieres probarlo, está en la [ficha del Bourbon Rosado](/products/bourbon-rosado). Si prefieres ponerlo al lado de otras dos variedades, mira el [kit de tres variedades](/products/kit-tres-origenes)."},
+    ],
+  },
   {
     handle: 'como-preparar-cafe-en-v60',
     title: 'Cómo preparar café en V60: filtrado manual paso a paso',

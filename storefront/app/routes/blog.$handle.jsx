@@ -12,7 +12,7 @@ export const meta = ({data}) => {
     ...seoMeta({
       origin: data.origin,
       path: `/blog/${a.handle}`,
-      title: `${a.title} · Notas de café MORIAH`,
+      title: `${a.title} | Moriah`,
       description: a.excerpt,
       image: a.img,
       imageAlt: a.title,
@@ -37,16 +37,36 @@ export function loader({params, request}) {
   return {articulo, otros, origin: siteUrl(request)};
 }
 
+/** Convierte los enlaces `[texto](url)` de un bloque en enlaces reales. @param {string} text */
+function conEnlaces(text) {
+  return text.split(/(\[[^\]]+\]\([^)]+\))/).map((parte, i) => {
+    const m = parte.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (!m) return parte;
+    const [, etiqueta, url] = m;
+    return url.startsWith('/') ? (
+      <Link key={i} to={url}>
+        {etiqueta}
+      </Link>
+    ) : (
+      <a key={i} href={url} target="_blank" rel="noopener noreferrer">
+        {etiqueta}
+      </a>
+    );
+  });
+}
+
 /** @param {{block: {type: string, text?: string, items?: string[]}}} props */
 function Bloque({block}) {
   switch (block.type) {
     case 'h2':
       return <h2>{block.text}</h2>;
+    case 'h3':
+      return <h3>{block.text}</h3>;
     case 'ul':
       return (
         <ul>
           {block.items.map((t) => (
-            <li key={t}>{t}</li>
+            <li key={t}>{conEnlaces(t)}</li>
           ))}
         </ul>
       );
@@ -54,14 +74,14 @@ function Bloque({block}) {
       return (
         <ol>
           {block.items.map((t) => (
-            <li key={t}>{t}</li>
+            <li key={t}>{conEnlaces(t)}</li>
           ))}
         </ol>
       );
     case 'quote':
       return <blockquote>{block.text}</blockquote>;
     default:
-      return <p>{block.text}</p>;
+      return <p>{conEnlaces(block.text)}</p>;
   }
 }
 
@@ -85,7 +105,7 @@ export default function Articulo() {
         <img
           className="tx-blog-article__cover"
           src={articulo.img}
-          alt=""
+          alt={articulo.title}
           width={1200}
           height={960}
         />
@@ -96,9 +116,9 @@ export default function Articulo() {
         </div>
 
         <aside className="tx-blog-cta">
-          <p>¿Listo para probarlo en casa?</p>
-          <Link className="tx-btn" to="/collections/cafes">
-            Ver nuestros cafés
+          <p>{articulo.cta?.texto ?? '¿Listo para probarlo en casa?'}</p>
+          <Link className="tx-btn" to={articulo.cta?.url ?? '/collections/cafes'}>
+            {articulo.cta?.boton ?? 'Ver nuestros cafés'}
           </Link>
         </aside>
       </article>
