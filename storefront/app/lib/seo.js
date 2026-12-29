@@ -3,6 +3,7 @@
  * Las direcciones deben ser ABSOLUTAS: WhatsApp, Instagram y Facebook ignoran las
  * rutas relativas. `origin` viene del loader (`siteUrl(request)`).
  */
+import {FREE_SHIP_THRESHOLD, SHIPPING_FEE} from '~/lib/catalog';
 export const DEFAULT_OG_IMAGE = '/images/og-moriah.jpg';
 
 /** @param {string} origin @param {string} path */
@@ -98,3 +99,50 @@ export function articleLd(origin, {title, excerpt, date, img, handle}) {
 
 /** Páginas que no deben aparecer en Google (robots.txt solo evita el rastreo). */
 export const NOINDEX = {name: 'robots', content: 'noindex'};
+
+/**
+ * Envío y devoluciones de una oferta, según app/data/policies.js. Si cambian las políticas o
+ * las tarifas, revisar aquí. Google no admite tarifas por departamento en Colombia, así que
+ * se declara la del resto del país (la más alta) y gratis desde `FREE_SHIP_THRESHOLD`.
+ * @param {{kind?: string, price: number}} product
+ */
+export function offerPolicies({kind, price}) {
+  const dias = (minValue, maxValue) => ({
+    '@type': 'QuantitativeValue',
+    minValue,
+    maxValue,
+    unitCode: 'DAY',
+  });
+  return {
+    shippingDetails: {
+      '@type': 'OfferShippingDetails',
+      shippingRate: {
+        '@type': 'MonetaryAmount',
+        value: price >= FREE_SHIP_THRESHOLD ? 0 : SHIPPING_FEE,
+        currency: 'COP',
+      },
+      shippingDestination: {'@type': 'DefinedRegion', addressCountry: 'CO'},
+      deliveryTime: {
+        '@type': 'ShippingDeliveryTime',
+        handlingTime: dias(0, 1),
+        transitTime: dias(2, 5),
+      },
+    },
+    // Merch: derecho de retracto (5 días hábiles). Café: alimento, sin devolución.
+    hasMerchantReturnPolicy:
+      kind === 'merch'
+        ? {
+            '@type': 'MerchantReturnPolicy',
+            applicableCountry: 'CO',
+            returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+            merchantReturnDays: 5,
+            returnMethod: 'https://schema.org/ReturnByMail',
+            returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
+          }
+        : {
+            '@type': 'MerchantReturnPolicy',
+            applicableCountry: 'CO',
+            returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+          },
+  };
+}

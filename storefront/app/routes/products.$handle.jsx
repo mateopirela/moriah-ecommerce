@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {breadcrumbLd} from '~/lib/seo';
+import {breadcrumbLd, offerPolicies} from '~/lib/seo';
 import {Link, redirect, useLoaderData} from 'react-router';
 import {AddToCartButton} from '~/components/AddToCartButton';
 import {useAside} from '~/components/Aside';
@@ -47,6 +47,7 @@ export const meta = ({data}) => {
           price: String(p.price),
           priceCurrency: 'COP',
           availability: 'https://schema.org/InStock',
+          ...offerPolicies(p),
         },
       },
     },
