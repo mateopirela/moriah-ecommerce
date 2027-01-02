@@ -61,7 +61,7 @@ describe('buildCart totals', () => {
     expect(cart.total).toBe(45000 + SHIPPING_FEE);
     expect(cart.freeShipRemaining).toBe(FREE_SHIP_THRESHOLD - 45000);
 
-    const big = buildCart([{handle: 'pacamara', size: '250 g', grind: 'Grano entero', quantity: 2}]);
+    const big = buildCart([{handle: 'pacamara', size: '250 g', grind: 'Grano entero', quantity: 4}]);
     expect(big.lines[0].unitPrice).toBe(unitPrice('pacamara', {size: '250 g'}));
     expect(big.shipping).toBe(0);
     expect(big.freeShipRemaining).toBe(0);
@@ -179,7 +179,7 @@ describe('shipping by destination', () => {
   });
 
   it('is never pending when the order already ships free', () => {
-    const lines = addLine([], {handle: 'pacamara', quantity: 2});
+    const lines = addLine([], {handle: 'pacamara', quantity: 4});
     const cart = buildCart(lines);
     expect(cart.subtotal).toBeGreaterThanOrEqual(FREE_SHIP_THRESHOLD);
     expect(cart.shippingPending).toBe(false);

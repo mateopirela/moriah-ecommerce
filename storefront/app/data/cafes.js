@@ -24,7 +24,7 @@ export const SUBSCRIPTION = {
   ],
 };
 
-export const FREE_SHIP_THRESHOLD = 100000;
+export const FREE_SHIP_THRESHOLD = 160000;
 
 // Presentaciones. Hoy todas las bolsas son de 250 g (el precio de `CAFES` es
 // el de 250 g). Si algún día hay otro tamaño, agrégalo aquí con su
@@ -302,7 +302,7 @@ export const BUNDLE = {
   includes: ['bourbon-rosado', 'caturra', 'geisha'],
   image: '/images/kit-tres-origenes.webp',
   description:
-    'Los tres cafés de Pitalito, Huila, en un solo kit: Bourbon Rosado, Caturra y Geisha. Para probarlos lado a lado o para regalar. Tres bolsas de 250 g con envío gratis.',
+    'Los tres cafés de Pitalito, Huila, en un solo kit: Bourbon Rosado, Caturra y Geisha. Para probarlos lado a lado o para regalar. Tres bolsas de 250 g.',
 };
 
 /** Precio del kit: la suma de los 3 cafés menos el descuento fijo. */

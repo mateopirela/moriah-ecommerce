@@ -16,7 +16,7 @@ export function AnnouncementBar() {
           </>
         ) : (
           <>
-            Envío <strong>GRATIS</strong> en compras desde $100.000
+            Envío <strong>GRATIS</strong> en compras desde $160.000
           </>
         )}
       </span>

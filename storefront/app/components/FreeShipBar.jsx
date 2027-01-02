@@ -1,9 +1,6 @@
 import {Link} from 'react-router';
 import {IconCheck, IconTruck} from '~/components/Icons';
-import {BUNDLE, CAFES, bundlePrice} from '~/data/cafes';
-
-/** Free-shipping threshold in store currency (COP). Lifts AOV 5–15%. */
-export const FREE_SHIP_THRESHOLD = 100000;
+import {BUNDLE, CAFES, FREE_SHIP_THRESHOLD, bundlePrice} from '~/data/cafes';
 
 /** Bolsa más económica: sirve para decir cuántas bolsas faltan. */
 const CHEAPEST_BAG = Math.min(...CAFES.map((c) => c.price));

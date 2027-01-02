@@ -383,7 +383,7 @@ function LineasSection() {
             img="/images/kit-tres-origenes-cut.webp"
             imgAlt="Kit con las bolsas de Bourbon Rosado, Caturra y Geisha"
             eyebrow="Kit tres variedades"
-            chip="Envío gratis"
+            chip="3 bolsas"
             title="Bourbon Rosado, Caturra y Geisha"
             texto="Pruébalos lado a lado o regálalos."
             precio={formatCop(KIT_PRECIO)}

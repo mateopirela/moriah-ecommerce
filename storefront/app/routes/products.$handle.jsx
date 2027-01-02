@@ -446,7 +446,7 @@ function ShippingBadges() {
       </div>
       <div className="tx-shipping-item">
         <img src="/icons/icono-nacional-dorado.svg" alt="" aria-hidden="true" width={28} height={28} />
-        <p>Nacional: 3–5 días hábiles · gratis desde $100.000.</p>
+        <p>Nacional: 3–5 días hábiles · gratis desde $160.000.</p>
       </div>
     </div>
   );
